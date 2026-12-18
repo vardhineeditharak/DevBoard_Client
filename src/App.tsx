@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
+import { Analytics } from '@vercel/analytics/react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { WorkspaceProvider } from './context/WorkspaceContext';
 import { AppLayout } from './layouts/AppLayout';
@@ -168,6 +169,7 @@ export default function App() {
             },
           }}
         />
+        <Analytics />
       </AuthProvider>
     </QueryClientProvider>
   );
