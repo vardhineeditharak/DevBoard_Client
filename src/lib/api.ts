@@ -1,27 +1,34 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+function resolveApiUrl(): string {
+  const configured = import.meta.env.VITE_API_URL?.trim();
+
+  if (import.meta.env.PROD) {
+    if (!configured) {
+      throw new Error('VITE_API_URL must be configured in production builds');
+    }
+    const parsed = new URL(configured);
+    if (parsed.protocol !== 'https:') {
+      throw new Error('VITE_API_URL must use HTTPS in production');
+    }
+    return configured;
+  }
+
+  return configured || 'http://localhost:5000/api';
+}
 
 export const api = axios.create({
-  baseURL: API_URL,
+  baseURL: resolveApiUrl(),
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
-});
-
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('devboard_token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
 });
 
 api.interceptors.response.use(
   (res) => res,
   (err) => {
     if (err.response?.status === 401) {
-      localStorage.removeItem('devboard_token');
       if (window.location.pathname !== '/login' && window.location.pathname !== '/register') {
         window.location.href = '/login';
       }

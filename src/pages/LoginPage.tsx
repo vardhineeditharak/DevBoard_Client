@@ -4,6 +4,7 @@ import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import { DevBoardLogo } from '../components/DevBoardLogo';
+import { getSafeErrorMessage } from '../lib/errors';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -19,8 +20,8 @@ export function LoginPage() {
       await login(email, password);
       toast.success('Signed in');
       navigate('/');
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Invalid email or password');
+    } catch (err) {
+      toast.error(getSafeErrorMessage(err, 'Invalid email or password'));
     } finally {
       setSubmitting(false);
     }
@@ -49,7 +50,7 @@ export function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="john@devboard.dev"
+              placeholder="you@company.com"
               className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-blue-500"
             />
           </div>
@@ -76,13 +77,15 @@ export function LoginPage() {
           </button>
         </form>
 
-        <button
-          type="button"
-          onClick={fillDemo}
-          className="btn-press mt-2.5 w-full bg-[#191B22] hover:bg-[#22242D] border border-[#22242D] text-zinc-300 font-medium py-2 rounded-md text-xs"
-        >
-          Use demo account (john@devboard.dev)
-        </button>
+        {import.meta.env.DEV && (
+          <button
+            type="button"
+            onClick={fillDemo}
+            className="btn-press mt-2.5 w-full bg-[#191B22] hover:bg-[#22242D] border border-[#22242D] text-zinc-300 font-medium py-2 rounded-md text-xs"
+          >
+            Use local demo account
+          </button>
+        )}
 
         <p className="text-center text-xs text-zinc-500 mt-5">
           No account yet?{' '}

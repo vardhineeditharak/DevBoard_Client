@@ -4,6 +4,7 @@ import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import { DevBoardLogo } from '../components/DevBoardLogo';
+import { getSafeErrorMessage } from '../lib/errors';
 
 export function RegisterPage() {
   const { register } = useAuth();
@@ -20,8 +21,8 @@ export function RegisterPage() {
       await register(name, email, password);
       toast.success('Account created');
       navigate('/');
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Registration failed');
+    } catch (err) {
+      toast.error(getSafeErrorMessage(err, 'Registration failed'));
     } finally {
       setSubmitting(false);
     }
@@ -68,10 +69,10 @@ export function RegisterPage() {
             <input
               type="password"
               required
-              minLength={6}
+              minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 6 characters"
+              placeholder="Minimum 8 characters"
               className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-blue-500"
             />
           </div>
