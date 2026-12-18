@@ -27,13 +27,13 @@ export function AnalyticsPage() {
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-lg font-semibold text-white tracking-[-0.015em]">Analytics</h1>
-        <div className="flex items-center gap-1 bg-[#121216] p-0.5 rounded-md border border-[#1F1F25]">
+        <h1 className="text-2xl font-semibold text-white tracking-[-0.02em]">Analytics</h1>
+        <div className="flex items-center gap-1 bg-[#121216] p-1 rounded-md border border-[#1F1F25]">
           {(['7D', '30D', '90D'] as const).map((r) => (
             <button
               key={r}
               onClick={() => setRange(r)}
-              className={`px-2.5 py-1 text-xs font-medium rounded transition-colors ${
+              className={`px-3 py-1 text-xs font-medium rounded transition-colors ${
                 range === r ? 'bg-[#22242D] text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'
               }`}
             >
@@ -43,28 +43,28 @@ export function AnalyticsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-[#22242D] border border-[#22242D] rounded-lg overflow-hidden">
-        <div className="bg-[#13141A] p-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-[#1F1F25] border border-[#1F1F25] rounded-xl overflow-hidden">
+        <div className="bg-[#121216] p-5">
           <p className="text-xs text-zinc-400">Projects</p>
-          <p className="text-2xl font-semibold text-zinc-100 tabular-nums mt-1">{stats.totalProjects}</p>
+          <p className="text-2xl sm:text-3xl font-semibold text-zinc-100 tabular-nums mt-1.5">{stats.totalProjects}</p>
         </div>
-        <div className="bg-[#13141A] p-4">
+        <div className="bg-[#121216] p-5">
           <p className="text-xs text-zinc-400">Completed</p>
-          <p className="text-2xl font-semibold text-emerald-400 tabular-nums mt-1">{stats.completedTasks}</p>
+          <p className="text-2xl sm:text-3xl font-semibold text-emerald-400 tabular-nums mt-1.5">{stats.completedTasks}</p>
         </div>
-        <div className="bg-[#13141A] p-4">
+        <div className="bg-[#121216] p-5">
           <p className="text-xs text-zinc-400">Open tasks</p>
-          <p className="text-2xl font-semibold text-amber-400 tabular-nums mt-1">{stats.pendingTasks}</p>
+          <p className="text-2xl sm:text-3xl font-semibold text-amber-400 tabular-nums mt-1.5">{stats.pendingTasks}</p>
         </div>
-        <div className="bg-[#13141A] p-4">
+        <div className="bg-[#121216] p-5">
           <p className="text-xs text-zinc-400">Completion rate</p>
-          <p className="text-2xl font-semibold text-blue-400 tabular-nums mt-1">{rate}%</p>
+          <p className="text-2xl sm:text-3xl font-semibold text-blue-400 tabular-nums mt-1.5">{rate}%</p>
         </div>
       </div>
 
-      <div className="bg-[#13141A] border border-[#22242D] rounded-lg p-5">
-        <h2 className="text-sm font-medium text-zinc-100 mb-4">Task throughput ({range})</h2>
-        <div className="h-72 w-full">
+      <div className="bg-[#121216] border border-[#1F1F25] rounded-xl p-6">
+        <h2 className="text-sm font-semibold text-zinc-100 mb-5">Task throughput ({range})</h2>
+        <div className="h-80 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" stroke="#1E2029" vertical={false} />

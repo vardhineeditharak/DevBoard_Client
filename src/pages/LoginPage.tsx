@@ -69,17 +69,17 @@ export function LoginPage() {
         />
       </div>
 
-      <div className="relative z-10 w-full max-w-sm bg-[#13141A]/95 backdrop-blur-sm border border-[#22242D] rounded-lg p-6">
+      <div className="relative z-10 w-full max-w-md bg-[#121216]/95 backdrop-blur-sm border border-[#1F1F25] rounded-xl p-8">
         <div className="mb-6">
-          <DevBoardLogo size="md" />
+          <DevBoardLogo size="lg" />
         </div>
 
-        <h1 className="text-lg font-semibold text-zinc-100">Sign in to DevBoard</h1>
-        <p className="text-xs text-zinc-400 mt-1">Enter your workspace credentials to continue.</p>
+        <h1 className="text-xl font-semibold text-zinc-100">Sign in to DevBoard</h1>
+        <p className="text-sm text-zinc-400 mt-1">Enter your workspace credentials to continue.</p>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="login-email" className="block text-xs font-medium text-zinc-300 mb-1">
+            <label htmlFor="login-email" className="block text-xs font-medium text-zinc-300 mb-1.5">
               Email
             </label>
             <input
@@ -92,12 +92,12 @@ export function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@company.com"
-              className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-blue-500"
+              className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-blue-500"
             />
           </div>
 
           <div>
-            <label htmlFor="login-password" className="block text-xs font-medium text-zinc-300 mb-1">
+            <label htmlFor="login-password" className="block text-xs font-medium text-zinc-300 mb-1.5">
               Password
             </label>
             <input
@@ -109,16 +109,16 @@ export function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-blue-500"
+              className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-blue-500"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting || demoLoading}
-            className="btn-press w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white font-medium py-2 rounded-md text-[13px] flex items-center justify-center gap-2"
+            className="btn-press w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white font-medium py-2.5 rounded-md text-sm flex items-center justify-center gap-2"
           >
-            {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+            {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
             Sign in
           </button>
         </form>
@@ -128,14 +128,14 @@ export function LoginPage() {
             type="button"
             disabled={submitting || demoLoading}
             onClick={handleDemoLogin}
-            className="btn-press mt-2.5 w-full bg-[#191B22] hover:bg-[#22242D] disabled:opacity-60 border border-[#22242D] text-zinc-300 font-medium py-2 rounded-md text-xs flex items-center justify-center gap-2"
+            className="btn-press mt-3 w-full bg-[#18181D] hover:bg-[#1F1F25] disabled:opacity-60 border border-[#272730] text-zinc-200 font-medium py-2.5 rounded-md text-[13px] flex items-center justify-center gap-2"
           >
-            {demoLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+            {demoLoading && <Loader2 className="w-4 h-4 animate-spin" />}
             Try demo workspace
           </button>
         )}
 
-        <p className="text-center text-xs text-zinc-500 mt-5">
+        <p className="text-center text-xs text-zinc-500 mt-6">
           No account yet?{' '}
           <Link to="/register" className="text-blue-400 hover:text-blue-300 font-medium">
             Create account

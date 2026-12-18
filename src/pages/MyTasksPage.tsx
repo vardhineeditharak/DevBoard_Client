@@ -55,13 +55,13 @@ export function MyTasksPage() {
   return (
     <div className="space-y-5 max-w-6xl mx-auto">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-lg font-semibold text-white tracking-[-0.015em]">My Tasks</h1>
+        <h1 className="text-2xl font-semibold text-white tracking-[-0.02em]">My Tasks</h1>
         <button
           onClick={() => setOnlyMine((v) => !v)}
-          className={`btn-press px-3 py-1.5 rounded-md border text-xs font-medium transition-colors ${
+          className={`btn-press px-4 py-2 rounded-md border text-[13px] font-medium transition-colors ${
             onlyMine
               ? 'bg-blue-600 border-blue-500 text-white'
-              : 'bg-[#13141A] border-[#22242D] text-zinc-300 hover:bg-[#191B22]'
+              : 'bg-[#121216] border-[#1F1F25] text-zinc-200 hover:bg-[#18181D]'
           }`}
         >
           {onlyMine ? 'Assigned to me' : 'All workspace tasks'}

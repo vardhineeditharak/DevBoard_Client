@@ -208,16 +208,16 @@ export function GitHubPage() {
 
   return (
     <div className="space-y-5 max-w-7xl mx-auto">
-      <h1 className="text-lg font-semibold text-white tracking-[-0.015em]">GitHub</h1>
+      <h1 className="text-2xl font-semibold text-white tracking-[-0.02em]">GitHub</h1>
 
       {/* Extract / Import Bar + Browse by Username */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             if (repoUrl.trim()) extractMutation.mutate(repoUrl.trim());
           }}
-          className="bg-[#13141A] border border-[#22242D] rounded-lg p-4 space-y-2.5"
+          className="bg-[#121216] border border-[#1F1F25] rounded-xl p-5 space-y-3"
         >
           <label htmlFor="gh-repo-url" className="block text-xs font-medium text-zinc-300">
             Paste any GitHub repository, issue, or PR link
@@ -227,24 +227,24 @@ export function GitHubPage() {
             value={repoUrl}
             onChange={(e) => setRepoUrl(e.target.value)}
             placeholder="https://github.com/facebook/react or owner/repo"
-            className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-1.5 text-[13px] text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-blue-500"
+            className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-blue-500"
           />
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="submit"
               disabled={extractMutation.isPending || !repoUrl.trim()}
-              className="btn-press px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white text-xs font-medium rounded-md inline-flex items-center gap-1.5"
+              className="btn-press px-4 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white text-[13px] font-medium rounded-md inline-flex items-center gap-2"
             >
-              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+              <Sparkles className="w-4 h-4" aria-hidden="true" />
               {extractMutation.isPending ? 'Extracting…' : 'Extract PRs & Issues'}
             </button>
             <button
               type="button"
               disabled={importMutation.isPending || !repoUrl.trim()}
               onClick={() => repoUrl.trim() && importMutation.mutate(repoUrl.trim())}
-              className="btn-press px-3 py-1.5 bg-[#191B22] hover:bg-[#22242D] disabled:opacity-60 border border-[#22242D] text-zinc-200 text-xs font-medium rounded-md inline-flex items-center gap-1.5"
+              className="btn-press px-3.5 py-2 bg-[#18181D] hover:bg-[#1F1F25] disabled:opacity-60 border border-[#272730] text-zinc-200 text-[13px] font-medium rounded-md inline-flex items-center gap-2"
             >
-              <FolderPlus className="w-3.5 h-3.5" aria-hidden="true" />
+              <FolderPlus className="w-4 h-4" aria-hidden="true" />
               {importMutation.isPending ? 'Saving…' : 'Import to workspace'}
             </button>
           </div>
@@ -252,21 +252,21 @@ export function GitHubPage() {
 
         <form
           onSubmit={handleUserSearch}
-          className="bg-[#13141A] border border-[#22242D] rounded-lg p-4 space-y-2.5"
+          className="bg-[#121216] border border-[#1F1F25] rounded-xl p-5 space-y-3"
         >
           <h2 className="text-xs font-medium text-zinc-300">Browse by GitHub username</h2>
-          <div className="flex gap-2">
+          <div className="flex gap-2.5">
             <input
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="vercel"
-              className="flex-1 bg-[#09090B] border border-[#22242D] rounded-md px-3 py-1.5 text-[13px] text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-blue-500"
+              className="flex-1 bg-[#09090B] border border-[#22242D] rounded-md px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-blue-500"
             />
             <button
               type="submit"
-              className="btn-press px-3.5 py-1.5 bg-[#191B22] hover:bg-[#22242D] border border-[#22242D] text-zinc-200 text-xs font-medium rounded-md inline-flex items-center gap-1.5"
+              className="btn-press px-4 py-2.5 bg-[#18181D] hover:bg-[#1F1F25] border border-[#272730] text-zinc-200 text-[13px] font-medium rounded-md inline-flex items-center gap-2"
             >
-              <Search className="w-3.5 h-3.5" /> Search
+              <Search className="w-4 h-4" /> Search
             </button>
           </div>
           {userRepos.length > 0 && (

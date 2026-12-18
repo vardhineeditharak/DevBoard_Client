@@ -171,7 +171,7 @@ export function WorkspacesPage() {
 
   return (
     <div className="space-y-5 max-w-6xl mx-auto">
-      <h1 className="text-lg font-semibold text-white tracking-[-0.015em]">Workspaces & Access</h1>
+      <h1 className="text-2xl font-semibold text-white tracking-[-0.02em]">Workspaces & Access</h1>
 
       {/* Create Workspace */}
       <form
@@ -179,34 +179,34 @@ export function WorkspacesPage() {
           e.preventDefault();
           if (name.trim()) createMutation.mutate();
         }}
-        className="bg-[#13141A] border border-[#22242D] rounded-lg p-4 flex flex-wrap gap-3 items-end"
+        className="bg-[#121216] border border-[#1F1F25] rounded-xl p-5 flex flex-wrap gap-3.5 items-end"
       >
         <div className="flex-1 min-w-[200px]">
-          <label className="block text-xs font-medium text-zinc-300 mb-1">Workspace name</label>
+          <label className="block text-xs font-medium text-zinc-300 mb-1.5">Workspace name</label>
           <input
             required
             minLength={2}
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Core Platform Team"
-            className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-1.5 text-[13px] text-zinc-100 focus:outline-none focus:border-blue-500"
+            className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3.5 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-blue-500"
           />
         </div>
         <div className="flex-1 min-w-[200px]">
-          <label className="block text-xs font-medium text-zinc-300 mb-1">Description</label>
+          <label className="block text-xs font-medium text-zinc-300 mb-1.5">Description</label>
           <input
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Optional scope"
-            className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-1.5 text-[13px] text-zinc-100 focus:outline-none focus:border-blue-500"
+            className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3.5 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-blue-500"
           />
         </div>
         <button
           type="submit"
           disabled={createMutation.isPending}
-          className="btn-press px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-md inline-flex items-center gap-1.5"
+          className="btn-press px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-[13px] font-medium rounded-md inline-flex items-center gap-2"
         >
-          <Plus className="w-3.5 h-3.5" /> Create workspace
+          <Plus className="w-4 h-4" /> Create workspace
         </button>
       </form>
 

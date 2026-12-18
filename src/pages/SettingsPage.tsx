@@ -158,11 +158,11 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      <h1 className="text-lg font-semibold text-white tracking-[-0.015em]">Settings</h1>
+      <h1 className="text-2xl font-semibold text-white tracking-[-0.02em]">Settings</h1>
 
       <div className="flex flex-col md:flex-row gap-6 items-start">
         {/* Settings Sidebar Nav */}
-        <nav className="w-full md:w-52 flex md:flex-col gap-1 overflow-x-auto pb-1 md:pb-0 shrink-0">
+        <nav className="w-full md:w-56 flex md:flex-col gap-1 overflow-x-auto pb-1 md:pb-0 shrink-0">
           {tabs.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -170,7 +170,7 @@ export function SettingsPage() {
               <button
                 key={item.id}
                 onClick={() => setTab(item.id)}
-                className={`px-3 py-2 rounded-md text-xs font-medium inline-flex items-center gap-2.5 whitespace-nowrap transition-colors text-left ${
+                className={`px-3.5 py-2.5 rounded-md text-[13px] font-medium inline-flex items-center gap-2.5 whitespace-nowrap transition-colors text-left ${
                   active
                     ? item.danger
                       ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20'

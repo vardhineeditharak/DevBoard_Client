@@ -125,27 +125,27 @@ export function DashboardPage() {
   }
 
   return (
-    <div className="space-y-5 max-w-7xl mx-auto">
+    <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold text-white tracking-[-0.015em]">Overview</h1>
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-2xl font-semibold text-white tracking-[-0.02em]">Overview</h1>
+        <div className="flex flex-wrap items-center gap-2.5">
           <Link
             to="/workspaces"
-            className="btn-press px-2.5 py-1.5 bg-[#121216] hover:bg-[#18181D] border border-[#1F1F25] text-zinc-300 text-xs font-medium rounded-md inline-flex items-center gap-1.5"
+            className="btn-press px-3.5 py-2 bg-[#121216] hover:bg-[#18181D] border border-[#1F1F25] text-zinc-200 text-[13px] font-medium rounded-md inline-flex items-center gap-2"
           >
-            <Shield className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
+            <Shield className="w-4 h-4 text-zinc-400" aria-hidden="true" />
             Roles
           </Link>
           <Link
             to="/github"
-            className="btn-press px-2.5 py-1.5 bg-[#121216] hover:bg-[#18181D] border border-[#1F1F25] text-zinc-300 text-xs font-medium rounded-md"
+            className="btn-press px-3.5 py-2 bg-[#121216] hover:bg-[#18181D] border border-[#1F1F25] text-zinc-200 text-[13px] font-medium rounded-md"
           >
             Import repo
           </Link>
           <Link
             to="/projects"
-            className="btn-press px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-md"
+            className="btn-press px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-[13px] font-medium rounded-md"
           >
             New project
           </Link>
@@ -153,32 +153,32 @@ export function DashboardPage() {
       </div>
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-px bg-[#1F1F25] border border-[#1F1F25] rounded-lg overflow-hidden">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-px bg-[#1F1F25] border border-[#1F1F25] rounded-xl overflow-hidden">
         {statItems.map((item) => {
           const Icon = item.icon;
           return (
-            <div key={item.label} className="bg-[#121216] px-4 py-3.5 flex items-start justify-between gap-3">
+            <div key={item.label} className="bg-[#121216] p-5 flex items-start justify-between gap-4">
               <div>
-                <p className="text-[11px] text-zinc-500 font-medium">{item.label}</p>
-                <p className="text-xl font-semibold text-white tabular-nums mt-1 leading-none">
+                <p className="text-xs text-zinc-400 font-medium">{item.label}</p>
+                <p className="text-2xl sm:text-3xl font-semibold text-white tabular-nums mt-1.5 leading-none">
                   {item.value}
                 </p>
-                <p className="text-[11px] text-zinc-500 mt-1.5">{item.meta}</p>
+                <p className="text-xs text-zinc-500 mt-2">{item.meta}</p>
               </div>
-              <Icon className={`w-4 h-4 mt-0.5 ${item.accent}`} aria-hidden="true" />
+              <Icon className={`w-5 h-5 mt-0.5 ${item.accent}`} aria-hidden="true" />
             </div>
           );
         })}
       </div>
 
       {/* Main Grid */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-        <div className="xl:col-span-2 space-y-5">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div className="xl:col-span-2 space-y-6">
           {/* Structured Project List */}
-          <section className="bg-[#121216] border border-[#1F1F25] rounded-lg overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-[#1F1F25] flex items-center justify-between">
-              <h2 className="text-xs font-medium text-zinc-300">Projects</h2>
-              <Link to="/projects" className="text-xs text-zinc-400 hover:text-zinc-200">
+          <section className="bg-[#121216] border border-[#1F1F25] rounded-xl overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#1F1F25] flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-zinc-200">Projects</h2>
+              <Link to="/projects" className="text-[13px] text-zinc-400 hover:text-zinc-200">
                 View all
               </Link>
             </div>
@@ -199,51 +199,51 @@ export function DashboardPage() {
                   <Link
                     key={project._id}
                     to={`/projects/${project._id}`}
-                    className="px-4 py-3 hover:bg-[#17171C] transition-colors flex flex-wrap items-center justify-between gap-4"
+                    className="px-5 py-3.5 hover:bg-[#17171C] transition-colors flex flex-wrap items-center justify-between gap-4"
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <span
-                        className="w-2 h-2 rounded-full shrink-0"
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
                         style={{ backgroundColor: project.color || '#3B82F6' }}
                       />
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-[13px] font-medium text-zinc-100 truncate">
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-sm font-medium text-zinc-100 truncate">
                             {project.name}
                           </span>
-                          <span className="text-[11px] font-mono text-zinc-500 truncate">
+                          <span className="text-xs font-mono text-zinc-500 truncate">
                             {project.repoFullName || 'local'}
                           </span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-5 shrink-0 text-xs tabular-nums">
-                      <span className="text-[11px] text-zinc-400 capitalize">
+                    <div className="flex items-center gap-6 shrink-0 text-[13px] tabular-nums">
+                      <span className="text-xs text-zinc-400 capitalize">
                         {project.status}
                       </span>
 
-                      <div className="hidden sm:flex items-center gap-2 w-24">
-                        <div className="flex-1 h-1 bg-[#1F1F25] rounded-full overflow-hidden">
+                      <div className="hidden sm:flex items-center gap-2.5 w-28">
+                        <div className="flex-1 h-1.5 bg-[#1F1F25] rounded-full overflow-hidden">
                           <div
                             className="h-full bg-blue-500 rounded-full"
                             style={{ width: `${project.progress || 0}%` }}
                           />
                         </div>
-                        <span className="text-[11px] text-zinc-400 w-7 text-right">
+                        <span className="text-xs text-zinc-400 w-8 text-right">
                           {project.progress || 0}%
                         </span>
                       </div>
 
                       {project.githubRepo ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400 w-14 justify-end">
-                          <Star className="w-3 h-3 text-amber-400/90" aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1 text-xs text-zinc-400 w-16 justify-end">
+                          <Star className="w-3.5 h-3.5 text-amber-400/90" aria-hidden="true" />
                           {project.githubRepo.stars >= 1000
                             ? `${(project.githubRepo.stars / 1000).toFixed(1)}k`
                             : project.githubRepo.stars}
                         </span>
                       ) : (
-                        <span className="text-[11px] text-zinc-500 w-14 text-right">
+                        <span className="text-xs text-zinc-500 w-16 text-right">
                           {project.taskCount || 0} tasks
                         </span>
                       )}
@@ -255,15 +255,15 @@ export function DashboardPage() {
           </section>
 
           {/* Task Velocity Chart */}
-          <section className="bg-[#121216] border border-[#1F1F25] rounded-lg p-4">
+          <section className="bg-[#121216] border border-[#1F1F25] rounded-xl p-5">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <h2 className="text-xs font-medium text-zinc-300">Task throughput</h2>
-              <div className="flex items-center gap-0.5 bg-[#0A0A0C] p-0.5 rounded-md border border-[#1F1F25]">
+              <h2 className="text-sm font-semibold text-zinc-200">Task throughput</h2>
+              <div className="flex items-center gap-1 bg-[#0A0A0C] p-1 rounded-md border border-[#1F1F25]">
                 {(['7D', '30D', '90D'] as const).map((r) => (
                   <button
                     key={r}
                     onClick={() => setRange(r)}
-                    className={`px-2 py-0.5 text-[11px] font-medium rounded transition-colors ${
+                    className={`px-2.5 py-1 text-xs font-medium rounded transition-colors ${
                       range === r ? 'bg-[#1F1F25] text-zinc-100' : 'text-zinc-500 hover:text-zinc-300'
                     }`}
                   >
@@ -273,7 +273,7 @@ export function DashboardPage() {
               </div>
             </div>
 
-            <div className="h-52 w-full">
+            <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData}>
                   <defs>

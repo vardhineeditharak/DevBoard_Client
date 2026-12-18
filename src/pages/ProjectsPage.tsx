@@ -85,12 +85,12 @@ export function ProjectsPage() {
   return (
     <div className="space-y-5 max-w-7xl mx-auto">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-lg font-semibold text-white tracking-[-0.015em]">Projects</h1>
+        <h1 className="text-2xl font-semibold text-white tracking-[-0.02em]">Projects</h1>
         <button
           onClick={() => setShowModal(true)}
-          className="btn-press px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-md inline-flex items-center gap-1.5"
+          className="btn-press px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-[13px] font-medium rounded-md inline-flex items-center gap-2"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-4 h-4" />
           New project
         </button>
       </div>
@@ -103,14 +103,14 @@ export function ProjectsPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Filter by name or description…"
-          className="bg-[#13141A] border border-[#22242D] rounded-md px-3 py-1.5 text-[13px] text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-blue-500 w-full sm:w-64"
+          className="bg-[#121216] border border-[#1F1F25] rounded-md px-3.5 py-2 text-sm text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-blue-500 w-full sm:w-72"
         />
-        <div className="flex items-center gap-0.5 bg-[#13141A] p-0.5 rounded-md border border-[#22242D] overflow-x-auto max-w-full">
+        <div className="flex items-center gap-1 bg-[#121216] p-1 rounded-md border border-[#1F1F25] overflow-x-auto max-w-full">
           {['all', 'active', 'planning', 'completed'].map((s) => (
             <button
               key={s}
               onClick={() => setStatusFilter(s)}
-              className={`px-2.5 py-1 text-xs font-medium rounded capitalize transition-colors ${
+              className={`px-3 py-1 text-xs font-medium rounded capitalize transition-colors ${
                 statusFilter === s ? 'bg-[#22242D] text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'
               }`}
             >
