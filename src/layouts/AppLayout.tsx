@@ -12,11 +12,16 @@ import {
   LogOut,
   Menu,
   X,
+  Command,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useWorkspace } from '../context/WorkspaceContext';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { DevBoardLogo } from '../components/DevBoardLogo';
+import { CommandPalette } from '../components/CommandPalette';
+import { UserAvatar } from '../components/UserAvatar';
+import type { Workspace } from '../types';
 
 const navItems = [
   { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
@@ -30,30 +35,40 @@ const navItems = [
 
 export function AppLayout() {
   const { user, logout } = useAuth();
+  const { activeWorkspaceId, setActiveWorkspaceId } = useWorkspace();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const { data: statsData } = useQuery({
-    queryKey: ['dashboard-stats', '7D'],
+  const { data: workspaces = [] } = useQuery<Workspace[]>({
+    queryKey: ['workspaces'],
     queryFn: async () => {
-      const { data } = await api.get('/dashboard/stats', { params: { range: '7D' } });
+      const { data } = await api.get('/workspaces');
+      return data.data;
+    },
+  });
+
+  const { data: statsData } = useQuery({
+    queryKey: ['dashboard-stats', '7D', activeWorkspaceId],
+    queryFn: async () => {
+      const { data } = await api.get('/dashboard/stats', {
+        params: { range: '7D', workspaceId: activeWorkspaceId || undefined },
+      });
       return data.data;
     },
   });
 
   const pendingCount = statsData?.stats?.pendingTasks ?? 0;
 
-  const initials = (user?.name || 'JD')
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+        return;
+      }
       if (
         e.key === '/' &&
         document.activeElement?.tagName !== 'INPUT' &&
@@ -101,7 +116,27 @@ export function AppLayout() {
             </button>
           </div>
 
-          <nav className="px-2.5 py-3 space-y-0.5" aria-label="Primary">
+          {/* Workspace Switcher */}
+          <div className="px-2.5 pt-3 pb-1">
+            <label htmlFor="ws-switcher" className="sr-only">
+              Workspace scope
+            </label>
+            <select
+              id="ws-switcher"
+              value={activeWorkspaceId}
+              onChange={(e) => setActiveWorkspaceId(e.target.value)}
+              className="w-full bg-[#13141A] border border-[#22242D] hover:border-[#323544] rounded-md px-2.5 py-1.5 text-xs font-medium text-zinc-200 focus:outline-none focus:border-blue-500"
+            >
+              <option value="">All workspaces</option>
+              {workspaces.map((ws) => (
+                <option key={ws._id} value={ws._id}>
+                  {ws.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <nav className="px-2.5 py-2 space-y-0.5" aria-label="Primary">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -145,9 +180,7 @@ export function AppLayout() {
         <div className="p-2.5 border-t border-[#22242D]">
           <div className="flex items-center justify-between px-2 py-1.5 rounded-md hover:bg-[#15171F] transition-colors">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-full bg-[#1E293B] border border-[#334155] flex items-center justify-center text-[11px] font-semibold text-blue-300 shrink-0">
-                {initials}
-              </div>
+              <UserAvatar user={user} size={30} animate />
               <div className="min-w-0">
                 <p className="text-[13px] font-medium text-zinc-100 truncate">
                   {user?.name || 'Developer'}
@@ -196,8 +229,18 @@ export function AppLayout() {
             </form>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-zinc-400">
-            <span className="hidden sm:inline-block truncate max-w-[180px]">{user?.email}</span>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setPaletteOpen(true)}
+              className="btn-press inline-flex items-center gap-2 px-2.5 py-1.5 bg-[#13141A] hover:bg-[#191B22] border border-[#22242D] rounded-md text-xs text-zinc-400 hover:text-zinc-200"
+              title="Open command palette (Ctrl+K)"
+            >
+              <Command className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Quick jump</span>
+              <kbd className="hidden sm:inline-block text-[10px] font-mono text-zinc-500 border border-[#272A35] rounded px-1">
+                Ctrl K
+              </kbd>
+            </button>
           </div>
         </header>
 
@@ -205,6 +248,8 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
+
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 }

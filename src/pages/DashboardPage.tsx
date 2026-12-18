@@ -23,15 +23,19 @@ import {
   CartesianGrid,
 } from 'recharts';
 import { api } from '../lib/api';
+import { useWorkspace } from '../context/WorkspaceContext';
 import type { Activity, Project, Task } from '../types';
 
 export function DashboardPage() {
   const [range, setRange] = useState<'7D' | '30D' | '90D'>('7D');
+  const { activeWorkspaceId } = useWorkspace();
 
   const { data, isLoading } = useQuery({
-    queryKey: ['dashboard-stats', range],
+    queryKey: ['dashboard-stats', range, activeWorkspaceId],
     queryFn: async () => {
-      const { data } = await api.get('/dashboard/stats', { params: { range } });
+      const { data } = await api.get('/dashboard/stats', {
+        params: { range, workspaceId: activeWorkspaceId || undefined },
+      });
       return data.data;
     },
   });
@@ -365,24 +369,31 @@ export function DashboardPage() {
               <p className="p-4 text-xs text-zinc-500">No scheduled deadlines.</p>
             ) : (
               <div className="divide-y divide-[#22242D]">
-                {upcomingDeadlines.map((task) => (
-                  <div key={task._id} className="px-4 py-3 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={`px-1.5 py-0.5 text-[10px] font-medium rounded border capitalize shrink-0 ${priorityPill(
-                          task.priority
-                        )}`}
-                      >
-                        {task.priority}
+                {upcomingDeadlines.map((task) => {
+                  const pid = typeof task.projectId === 'object' ? task.projectId._id : task.projectId;
+                  return (
+                    <Link
+                      key={task._id}
+                      to={`/projects/${pid}`}
+                      className="px-4 py-3 flex items-center justify-between gap-2 hover:bg-[#181A22] transition-colors"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`px-1.5 py-0.5 text-[10px] font-medium rounded border capitalize shrink-0 ${priorityPill(
+                            task.priority
+                          )}`}
+                        >
+                          {task.priority}
+                        </span>
+                        <span className="text-xs text-zinc-200 truncate">{task.title}</span>
+                      </div>
+                      <span className="text-[11px] text-zinc-500 tabular-nums inline-flex items-center gap-1 shrink-0">
+                        <Calendar className="w-3 h-3" />
+                        {task.dueDate ? new Date(task.dueDate).toLocaleDateString() : '—'}
                       </span>
-                      <span className="text-xs text-zinc-200 truncate">{task.title}</span>
-                    </div>
-                    <span className="text-[11px] text-zinc-500 tabular-nums inline-flex items-center gap-1 shrink-0">
-                      <Calendar className="w-3 h-3" />
-                      {task.dueDate ? new Date(task.dueDate).toLocaleDateString() : '—'}
-                    </span>
-                  </div>
-                ))}
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </section>

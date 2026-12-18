@@ -4,11 +4,13 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Star, GitFork, FolderKanban, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../lib/api';
+import { useWorkspace } from '../context/WorkspaceContext';
 import type { Project, Workspace } from '../types';
 
 export function ProjectsPage() {
   const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
+  const { activeWorkspaceId } = useWorkspace();
   const [statusFilter, setStatusFilter] = useState('all');
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [showModal, setShowModal] = useState(false);
@@ -38,10 +40,14 @@ export function ProjectsPage() {
   });
 
   const { data: projects = [], isLoading } = useQuery<Project[]>({
-    queryKey: ['projects', statusFilter, search],
+    queryKey: ['projects', statusFilter, search, activeWorkspaceId],
     queryFn: async () => {
       const { data } = await api.get('/projects', {
-        params: { status: statusFilter, search: search || undefined },
+        params: {
+          status: statusFilter,
+          search: search || undefined,
+          workspaceId: activeWorkspaceId || undefined,
+        },
       });
       return data.data;
     },
@@ -49,7 +55,7 @@ export function ProjectsPage() {
 
   const createMutation = useMutation({
     mutationFn: async () => {
-      const targetWs = workspaceId || workspaces[0]?._id;
+      const targetWs = workspaceId || activeWorkspaceId || workspaces[0]?._id;
       if (!targetWs) throw new Error('Create a workspace first');
       return api.post('/projects', { name, description, workspaceId: targetWs, status });
     },

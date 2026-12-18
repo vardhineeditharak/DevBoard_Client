@@ -2,14 +2,18 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { api } from '../lib/api';
+import { useWorkspace } from '../context/WorkspaceContext';
 
 export function AnalyticsPage() {
   const [range, setRange] = useState<'7D' | '30D' | '90D'>('30D');
+  const { activeWorkspaceId } = useWorkspace();
 
   const { data } = useQuery({
-    queryKey: ['dashboard-stats', range],
+    queryKey: ['dashboard-stats', range, activeWorkspaceId],
     queryFn: async () => {
-      const { data } = await api.get('/dashboard/stats', { params: { range } });
+      const { data } = await api.get('/dashboard/stats', {
+        params: { range, workspaceId: activeWorkspaceId || undefined },
+      });
       return data.data;
     },
   });

@@ -14,10 +14,14 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../lib/api';
+import { safeExternalUrl } from '../lib/url';
+import { getSafeErrorMessage } from '../lib/errors';
+import { useWorkspace } from '../context/WorkspaceContext';
 import type { GitHubRepository, Workspace } from '../types';
 
 export function GitHubPage() {
   const queryClient = useQueryClient();
+  const { activeWorkspaceId } = useWorkspace();
   const [repoUrl, setRepoUrl] = useState('');
   const [username, setUsername] = useState('');
   const [userRepos, setUserRepos] = useState<any[]>([]);
@@ -33,16 +37,18 @@ export function GitHubPage() {
   });
 
   const { data: repos = [] } = useQuery<GitHubRepository[]>({
-    queryKey: ['github-repos'],
+    queryKey: ['github-repos', activeWorkspaceId],
     queryFn: async () => {
-      const { data } = await api.get('/github/repositories');
+      const { data } = await api.get('/github/repositories', {
+        params: { workspaceId: activeWorkspaceId || undefined },
+      });
       return data.data;
     },
   });
 
   const importMutation = useMutation({
     mutationFn: async (urlToImport: string) => {
-      const wsId = workspaces[0]?._id;
+      const wsId = activeWorkspaceId || workspaces[0]?._id;
       if (!wsId) throw new Error('Create a workspace first');
       return api.post('/github/import', { repoUrl: urlToImport, workspaceId: wsId });
     },
@@ -54,7 +60,7 @@ export function GitHubPage() {
       queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
       setSelectedRepo(res.data.data.repository);
     },
-    onError: (err: any) => toast.error(err.response?.data?.message || err.message),
+    onError: (err) => toast.error(getSafeErrorMessage(err, 'Failed to import repository')),
   });
 
   const syncMutation = useMutation({
@@ -64,23 +70,20 @@ export function GitHubPage() {
       setSelectedRepo(res.data.data);
       queryClient.invalidateQueries({ queryKey: ['github-repos'] });
     },
-    onError: (err: any) => toast.error(err.response?.data?.message || 'Sync failed'),
+    onError: (err) => toast.error(getSafeErrorMessage(err, 'Sync failed')),
   });
 
   const convertIssueMutation = useMutation({
     mutationFn: ({ repoId, issue }: { repoId: string; issue: any }) =>
       api.post(`/github/repositories/${repoId}/convert-issue`, {
-        title: issue.title,
-        body: issue.body,
         issueNumber: issue.number,
-        issueUrl: issue.url,
       }),
     onSuccess: () => {
       toast.success('Issue added to project board');
       queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
     },
-    onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to convert issue'),
+    onError: (err) => toast.error(getSafeErrorMessage(err, 'Failed to convert issue')),
   });
 
   const { data: issues = [], isFetching: loadingIssues } = useQuery({
@@ -240,14 +243,16 @@ export function GitHubPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="text-base font-semibold text-zinc-100 font-mono">{selectedRepo.fullName}</h3>
-                    <a
-                      href={selectedRepo.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-zinc-500 hover:text-zinc-200"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
+                    {safeExternalUrl(selectedRepo.url) && (
+                      <a
+                        href={safeExternalUrl(selectedRepo.url)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-zinc-500 hover:text-zinc-200"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
                   </div>
                   <p className="text-[11px] text-zinc-500 tabular-nums mt-0.5">
                     Last synced {new Date(selectedRepo.syncedAt).toLocaleString()}
@@ -291,72 +296,102 @@ export function GitHubPage() {
                   ) : issues.length === 0 ? (
                     <p className="p-4 text-xs text-zinc-500">No open issues found.</p>
                   ) : (
-                    issues.map((issue: any) => (
-                      <div key={issue.id} className="p-3 flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <a
-                            href={issue.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-[13px] font-medium text-zinc-100 hover:text-blue-400 truncate block"
+                    issues.map((issue: any) => {
+                      const issueHref = safeExternalUrl(issue.url);
+                      return (
+                        <div key={issue.id} className="p-3 flex items-center justify-between gap-3">
+                          <div className="min-w-0">
+                            {issueHref ? (
+                              <a
+                                href={issueHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[13px] font-medium text-zinc-100 hover:text-blue-400 truncate block"
+                              >
+                                <span className="font-mono text-zinc-500 mr-1.5">#{issue.number}</span>
+                                {issue.title}
+                              </a>
+                            ) : (
+                              <span className="text-[13px] font-medium text-zinc-100 truncate block">
+                                <span className="font-mono text-zinc-500 mr-1.5">#{issue.number}</span>
+                                {issue.title}
+                              </span>
+                            )}
+                            <p className="text-[11px] text-zinc-500 mt-0.5">Opened by {issue.author}</p>
+                          </div>
+                          <button
+                            onClick={() => convertIssueMutation.mutate({ repoId: selectedRepo._id, issue })}
+                            className="btn-press px-2.5 py-1 bg-[#191B22] hover:bg-[#22242D] border border-[#22242D] text-blue-400 text-xs font-medium rounded inline-flex items-center gap-1 shrink-0"
                           >
-                            <span className="font-mono text-zinc-500 mr-1.5">#{issue.number}</span>
-                            {issue.title}
-                          </a>
-                          <p className="text-[11px] text-zinc-500 mt-0.5">Opened by {issue.author}</p>
+                            <PlusCircle className="w-3.5 h-3.5" /> Create task
+                          </button>
                         </div>
-                        <button
-                          onClick={() => convertIssueMutation.mutate({ repoId: selectedRepo._id, issue })}
-                          className="btn-press px-2.5 py-1 bg-[#191B22] hover:bg-[#22242D] border border-[#22242D] text-blue-400 text-xs font-medium rounded inline-flex items-center gap-1 shrink-0"
-                        >
-                          <PlusCircle className="w-3.5 h-3.5" /> Create task
-                        </button>
-                      </div>
-                    ))
+                      );
+                    })
                   ))}
 
                 {activeTab === 'pulls' &&
                   (loadingPulls ? (
                     <p className="p-4 text-xs text-zinc-500">Fetching pull requests...</p>
                   ) : (
-                    pulls.map((pr: any) => (
-                      <div key={pr.id} className="p-3">
-                        <a
-                          href={pr.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-[13px] font-medium text-zinc-100 hover:text-blue-400"
-                        >
-                          <span className="font-mono text-zinc-500 mr-1.5">#{pr.number}</span>
-                          {pr.title}
-                        </a>
-                        <p className="text-[11px] text-zinc-500 mt-0.5">
-                          {pr.merged ? 'Merged' : pr.state} · {pr.author}
-                        </p>
-                      </div>
-                    ))
+                    pulls.map((pr: any) => {
+                      const prHref = safeExternalUrl(pr.url);
+                      return (
+                        <div key={pr.id} className="p-3">
+                          {prHref ? (
+                            <a
+                              href={prHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[13px] font-medium text-zinc-100 hover:text-blue-400"
+                            >
+                              <span className="font-mono text-zinc-500 mr-1.5">#{pr.number}</span>
+                              {pr.title}
+                            </a>
+                          ) : (
+                            <span className="text-[13px] font-medium text-zinc-100">
+                              <span className="font-mono text-zinc-500 mr-1.5">#{pr.number}</span>
+                              {pr.title}
+                            </span>
+                          )}
+                          <p className="text-[11px] text-zinc-500 mt-0.5">
+                            {pr.merged ? 'Merged' : pr.state} · {pr.author}
+                          </p>
+                        </div>
+                      );
+                    })
                   ))}
 
                 {activeTab === 'commits' &&
                   (loadingCommits ? (
                     <p className="p-4 text-xs text-zinc-500">Fetching commits...</p>
                   ) : (
-                    commits.map((c: any) => (
-                      <div key={c.sha} className="p-3">
-                        <a
-                          href={c.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-[13px] font-medium text-zinc-100 hover:text-blue-400"
-                        >
-                          <span className="font-mono text-blue-400 mr-2 tabular-nums">{c.sha}</span>
-                          {c.message}
-                        </a>
-                        <p className="text-[11px] text-zinc-500 tabular-nums mt-0.5">
-                          {c.author} · {new Date(c.date).toLocaleDateString()}
-                        </p>
-                      </div>
-                    ))
+                    commits.map((c: any) => {
+                      const commitHref = safeExternalUrl(c.url);
+                      return (
+                        <div key={c.sha} className="p-3">
+                          {commitHref ? (
+                            <a
+                              href={commitHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[13px] font-medium text-zinc-100 hover:text-blue-400"
+                            >
+                              <span className="font-mono text-blue-400 mr-2 tabular-nums">{c.sha}</span>
+                              {c.message}
+                            </a>
+                          ) : (
+                            <span className="text-[13px] font-medium text-zinc-100">
+                              <span className="font-mono text-blue-400 mr-2 tabular-nums">{c.sha}</span>
+                              {c.message}
+                            </span>
+                          )}
+                          <p className="text-[11px] text-zinc-500 tabular-nums mt-0.5">
+                            {c.author} · {new Date(c.date).toLocaleDateString()}
+                          </p>
+                        </div>
+                      );
+                    })
                   ))}
               </div>
             </div>

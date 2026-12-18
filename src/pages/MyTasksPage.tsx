@@ -1,18 +1,31 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Circle, Trash2 } from 'lucide-react';
+import { CheckCircle2, Circle, Trash2, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../lib/api';
+import { useWorkspace } from '../context/WorkspaceContext';
+import { UserAvatar } from '../components/UserAvatar';
 import type { Task } from '../types';
 
 export function MyTasksPage() {
   const queryClient = useQueryClient();
+  const { activeWorkspaceId } = useWorkspace();
   const [status, setStatus] = useState('all');
+  const [priority, setPriority] = useState('all');
+  const [onlyMine, setOnlyMine] = useState(false);
 
   const { data: tasks = [], isLoading } = useQuery<Task[]>({
-    queryKey: ['tasks', status],
+    queryKey: ['tasks', status, priority, onlyMine, activeWorkspaceId],
     queryFn: async () => {
-      const { data } = await api.get('/tasks', { params: { status } });
+      const { data } = await api.get('/tasks', {
+        params: {
+          status,
+          priority,
+          assigneeId: onlyMine ? 'me' : undefined,
+          workspaceId: activeWorkspaceId || undefined,
+        },
+      });
       return data.data;
     },
   });
@@ -43,8 +56,21 @@ export function MyTasksPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold text-zinc-100 tracking-tight">My Tasks</h1>
-          <p className="text-[13px] text-zinc-400 mt-0.5">All tasks across your workspaces.</p>
+          <p className="text-[13px] text-zinc-400 mt-0.5">Filter and update tasks across your workspace queue.</p>
         </div>
+        <button
+          onClick={() => setOnlyMine((v) => !v)}
+          className={`btn-press px-3 py-1.5 rounded-md border text-xs font-medium transition-colors ${
+            onlyMine
+              ? 'bg-blue-600 border-blue-500 text-white'
+              : 'bg-[#13141A] border-[#22242D] text-zinc-300 hover:bg-[#191B22]'
+          }`}
+        >
+          {onlyMine ? 'Assigned to me' : 'All workspace tasks'}
+        </button>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-0.5 bg-[#13141A] p-0.5 rounded-md border border-[#22242D]">
           {['all', 'todo', 'in-progress', 'review', 'done'].map((s) => (
             <button
@@ -58,6 +84,20 @@ export function MyTasksPage() {
             </button>
           ))}
         </div>
+
+        <div className="flex items-center gap-0.5 bg-[#13141A] p-0.5 rounded-md border border-[#22242D]">
+          {['all', 'high', 'medium', 'low'].map((p) => (
+            <button
+              key={p}
+              onClick={() => setPriority(p)}
+              className={`px-2.5 py-1 text-xs font-medium rounded capitalize transition-colors ${
+                priority === p ? 'bg-[#22242D] text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'
+              }`}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
       </div>
 
       {isLoading ? (
@@ -65,59 +105,83 @@ export function MyTasksPage() {
       ) : tasks.length === 0 ? (
         <div className="bg-[#13141A] border border-dashed border-[#2A2D39] rounded-lg p-12 text-center">
           <CheckCircle2 className="w-8 h-8 text-zinc-600 mx-auto mb-2.5" />
-          <p className="text-sm text-zinc-300">No tasks in this view</p>
+          <p className="text-sm text-zinc-300">No tasks match these filters</p>
         </div>
       ) : (
         <div className="bg-[#13141A] border border-[#22242D] rounded-lg divide-y divide-[#22242D]">
-          {tasks.map((task) => (
-            <div key={task._id} className="px-4 py-3 flex flex-wrap items-center justify-between gap-4 hover:bg-[#171922] transition-colors">
-              <div className="flex items-center gap-3 min-w-0">
-                <button
-                  onClick={() =>
-                    statusMutation.mutate({
-                      id: task._id,
-                      nextStatus: task.status === 'done' ? 'todo' : 'done',
-                    })
-                  }
-                  className={`p-0.5 rounded-full ${
-                    task.status === 'done' ? 'text-emerald-400' : 'text-zinc-500 hover:text-zinc-300'
-                  }`}
-                  aria-label="Toggle task completion"
-                >
-                  {task.status === 'done' ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
-                </button>
-                <div className="min-w-0">
-                  <p className={`text-[13px] font-medium ${task.status === 'done' ? 'line-through text-zinc-500' : 'text-zinc-100'}`}>
-                    {task.title}
-                  </p>
-                  <p className="text-xs text-zinc-500">
-                    {typeof task.projectId === 'object' ? task.projectId.name : 'Project'} · Priority:{' '}
-                    <span className="capitalize">{task.priority}</span>
-                  </p>
+          {tasks.map((task) => {
+            const pid = typeof task.projectId === 'object' ? task.projectId._id : task.projectId;
+            const isOverdue = task.dueDate && task.status !== 'done' && new Date(task.dueDate) < new Date();
+            return (
+              <div
+                key={task._id}
+                className="px-4 py-3 flex flex-wrap items-center justify-between gap-4 hover:bg-[#171922] transition-colors"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <button
+                    onClick={() =>
+                      statusMutation.mutate({
+                        id: task._id,
+                        nextStatus: task.status === 'done' ? 'todo' : 'done',
+                      })
+                    }
+                    className={`p-0.5 rounded-full ${
+                      task.status === 'done' ? 'text-emerald-400' : 'text-zinc-500 hover:text-zinc-300'
+                    }`}
+                    aria-label="Toggle task completion"
+                  >
+                    {task.status === 'done' ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
+                  </button>
+                  <div className="min-w-0">
+                    <Link
+                      to={`/projects/${pid}`}
+                      className={`text-[13px] font-medium hover:text-blue-400 block truncate ${
+                        task.status === 'done' ? 'line-through text-zinc-500' : 'text-zinc-100'
+                      }`}
+                    >
+                      {task.title}
+                    </Link>
+                    <p className="text-xs text-zinc-500">
+                      {typeof task.projectId === 'object' ? task.projectId.name : 'Project'} ·{' '}
+                      <span className="capitalize">{task.priority}</span>
+                      {task.assigneeId ? ` · ${task.assigneeId.name}` : ''}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  {task.assigneeId && <UserAvatar user={task.assigneeId} size={22} />}
+                  {task.dueDate && (
+                    <span
+                      className={`hidden sm:inline-flex items-center gap-1 text-[11px] tabular-nums ${
+                        isOverdue ? 'text-rose-400' : 'text-zinc-500'
+                      }`}
+                    >
+                      <Calendar className="w-3 h-3" />
+                      {new Date(task.dueDate).toLocaleDateString()}
+                    </span>
+                  )}
+                  <select
+                    value={task.status}
+                    onChange={(e) => statusMutation.mutate({ id: task._id, nextStatus: e.target.value })}
+                    className="bg-[#09090B] border border-[#22242D] rounded-md px-2.5 py-1 text-xs text-zinc-200"
+                  >
+                    <option value="todo">To Do</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="review">Review</option>
+                    <option value="done">Done</option>
+                  </select>
+                  <button
+                    onClick={() => deleteMutation.mutate(task._id)}
+                    className="p-1.5 text-zinc-500 hover:text-rose-400 rounded hover:bg-[#191B22]"
+                    aria-label="Delete task"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
-
-              <div className="flex items-center gap-2.5">
-                <select
-                  value={task.status}
-                  onChange={(e) => statusMutation.mutate({ id: task._id, nextStatus: e.target.value })}
-                  className="bg-[#09090B] border border-[#22242D] rounded-md px-2.5 py-1 text-xs text-zinc-200"
-                >
-                  <option value="todo">To Do</option>
-                  <option value="in-progress">In Progress</option>
-                  <option value="review">Review</option>
-                  <option value="done">Done</option>
-                </select>
-                <button
-                  onClick={() => deleteMutation.mutate(task._id)}
-                  className="p-1.5 text-zinc-500 hover:text-rose-400 rounded hover:bg-[#191B22]"
-                  aria-label="Delete task"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
