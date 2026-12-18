@@ -1,0 +1,73 @@
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  avatar?: string;
+  roleTitle?: string;
+}
+
+export interface Workspace {
+  _id: string;
+  name: string;
+  description?: string;
+  owner: User | string;
+  members: Array<{ user: User; role: 'owner' | 'admin' | 'member' }>;
+  createdAt: string;
+}
+
+export interface GitHubRepository {
+  _id: string;
+  projectId: string | { _id: string; name: string; status: string };
+  workspaceId: string;
+  owner: string;
+  repo: string;
+  fullName: string;
+  description: string;
+  url: string;
+  stars: number;
+  forks: number;
+  openIssuesCount: number;
+  language: string;
+  defaultBranch: string;
+  syncedAt: string;
+}
+
+export interface Project {
+  _id: string;
+  name: string;
+  description: string;
+  workspaceId: string;
+  status: 'planning' | 'active' | 'completed' | 'archived';
+  repoFullName?: string;
+  color: string;
+  taskCount?: number;
+  completedTaskCount?: number;
+  progress?: number;
+  githubRepo?: GitHubRepository | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Task {
+  _id: string;
+  title: string;
+  description: string;
+  projectId: string | { _id: string; name: string; color?: string };
+  workspaceId: string;
+  assigneeId?: User | null;
+  status: 'todo' | 'in-progress' | 'review' | 'done';
+  priority: 'low' | 'medium' | 'high';
+  dueDate?: string | null;
+  order: number;
+  githubIssueNumber?: number | null;
+  githubIssueUrl?: string;
+  createdAt: string;
+}
+
+export interface Activity {
+  _id: string;
+  type: string;
+  message: string;
+  createdAt: string;
+  userId?: { name: string };
+}
