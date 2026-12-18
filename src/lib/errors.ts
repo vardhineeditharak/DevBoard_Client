@@ -1,6 +1,10 @@
 export function getSafeErrorMessage(err: unknown, fallback: string): string {
-  const anyErr = err as { response?: { status?: number; data?: { message?: string } } };
+  const anyErr = err as { response?: { status?: number; data?: { message?: string } }; code?: string };
   const status = anyErr?.response?.status;
+
+  if (!anyErr?.response) {
+    return 'Cannot reach the API server. Check that the backend is running and CORS / VITE_API_URL are configured.';
+  }
 
   if (status === 401) return anyErr?.response?.data?.message || fallback;
   if (status === 403) return 'You do not have permission to perform this action.';
