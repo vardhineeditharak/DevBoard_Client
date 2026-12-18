@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Circle, Trash2, Calendar } from 'lucide-react';
+import { CheckCircle2, Circle, Trash2, Calendar, CheckSquare } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../lib/api';
+import { getLabelStyle } from '../lib/labels';
+import { getSafeErrorMessage } from '../lib/errors';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { UserAvatar } from '../components/UserAvatar';
 import type { Task } from '../types';
@@ -15,8 +17,10 @@ export function MyTasksPage() {
   const [priority, setPriority] = useState('all');
   const [onlyMine, setOnlyMine] = useState(false);
 
+  const tasksQueryKey = ['tasks', status, priority, onlyMine, activeWorkspaceId];
+
   const { data: tasks = [], isLoading } = useQuery<Task[]>({
-    queryKey: ['tasks', status, priority, onlyMine, activeWorkspaceId],
+    queryKey: tasksQueryKey,
     enabled: Boolean(activeWorkspaceId),
     queryFn: async () => {
       const { data } = await api.get('/tasks', {
@@ -34,12 +38,28 @@ export function MyTasksPage() {
   const statusMutation = useMutation({
     mutationFn: ({ id, nextStatus }: { id: string; nextStatus: string }) =>
       api.patch(`/tasks/${id}/status`, { status: nextStatus }),
-    onSuccess: () => {
+    onMutate: async ({ id, nextStatus }) => {
+      await queryClient.cancelQueries({ queryKey: tasksQueryKey });
+      const previous = queryClient.getQueryData<Task[]>(tasksQueryKey);
+      if (previous) {
+        const updated = previous
+          .map((t) => (t._id === id ? { ...t, status: nextStatus as Task['status'] } : t))
+          .filter((t) => (status === 'all' ? true : t.status === status));
+        queryClient.setQueryData<Task[]>(tasksQueryKey, updated);
+      }
+      return { previous };
+    },
+    onError: (err, _, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(tasksQueryKey, context.previous);
+      }
+      toast.error(getSafeErrorMessage(err, 'Failed to update status'));
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
-      toast.success('Task updated');
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
     },
-    onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to update status'),
   });
 
   const deleteMutation = useMutation({
@@ -144,11 +164,36 @@ export function MyTasksPage() {
                       <span className="capitalize">{task.priority}</span>
                       {task.assigneeId ? ` · ${task.assigneeId.name}` : ''}
                     </p>
+                    {((task.labels && task.labels.length > 0) || (task.subtasks && task.subtasks.length > 0)) && (
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                        {(task.labels || []).slice(0, 4).map((lbl) => (
+                          <span
+                            key={lbl}
+                            className={`px-1.5 py-0.5 text-[10px] font-medium rounded border ${getLabelStyle(lbl)}`}
+                          >
+                            {lbl}
+                          </span>
+                        ))}
+                        {task.subtasks && task.subtasks.length > 0 && (
+                          <span className="inline-flex items-center gap-1 text-[10px] text-zinc-500 tabular-nums">
+                            <CheckSquare className="w-3 h-3" />
+                            {task.subtasks.filter((s) => s.completed).length}/{task.subtasks.length}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  {task.assigneeId && <UserAvatar user={task.assigneeId} size={22} />}
+                  {task.assigneeId && (
+                    <div className="inline-flex items-center gap-1.5 min-w-0">
+                      <UserAvatar user={task.assigneeId} size={22} />
+                      <span className="text-xs text-zinc-300 truncate max-w-[140px]">
+                        {task.assigneeId.name}
+                      </span>
+                    </div>
+                  )}
                   {task.dueDate && (
                     <span
                       className={`hidden sm:inline-flex items-center gap-1 text-[11px] tabular-nums ${

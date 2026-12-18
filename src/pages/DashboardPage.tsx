@@ -408,6 +408,11 @@ export function DashboardPage() {
                       <div className="flex items-center gap-2 min-w-0">
                         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${priorityDot(task.priority)}`} />
                         <span className="text-xs text-zinc-200 truncate">{task.title}</span>
+                        {task.assigneeId && typeof task.assigneeId === 'object' && task.assigneeId.name && (
+                          <span className="text-[11px] text-zinc-500 truncate shrink-0">
+                            · {task.assigneeId.name}
+                          </span>
+                        )}
                       </div>
                       <span className="text-[11px] text-zinc-500 tabular-nums inline-flex items-center gap-1 shrink-0">
                         <Calendar className="w-3 h-3" aria-hidden="true" />

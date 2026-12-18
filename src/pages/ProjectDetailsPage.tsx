@@ -26,14 +26,18 @@ import {
   GitFork,
   PlusCircle,
   Check,
+  CheckSquare,
+  Square,
+  Tag,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../lib/api';
 import { safeExternalUrl } from '../lib/url';
 import { getSafeErrorMessage } from '../lib/errors';
+import { getLabelStyle, PRESET_LABELS } from '../lib/labels';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { UserAvatar } from '../components/UserAvatar';
-import type { Task, User } from '../types';
+import type { Task, TaskSubtask, User } from '../types';
 
 const COLUMNS: Array<{ id: Task['status']; title: string; dot: string }> = [
   { id: 'todo', title: 'To Do', dot: 'bg-zinc-400' },
@@ -58,6 +62,9 @@ function DraggableTaskCard({ task, onSelect }: { task: Task; onSelect: (t: Task)
       : 'bg-zinc-500/10 text-zinc-400 border-zinc-600/30';
 
   const isOverdue = task.dueDate && task.status !== 'done' && new Date(task.dueDate) < new Date();
+  const labels = task.labels || [];
+  const subtasks = task.subtasks || [];
+  const completedSubtasks = subtasks.filter((s) => s.completed).length;
 
   return (
     <div
@@ -82,21 +89,55 @@ function DraggableTaskCard({ task, onSelect }: { task: Task; onSelect: (t: Task)
       <h4 className="text-[13px] font-medium text-zinc-100 leading-snug">{task.title}</h4>
       {task.description && <p className="text-xs text-zinc-500 mt-1 line-clamp-2">{task.description}</p>}
 
-      {(task.assigneeId || task.dueDate) && (
-        <div className="mt-3 pt-2 border-t border-[#1D1F27] flex items-center justify-between gap-2">
-          {task.dueDate ? (
+      {labels.length > 0 && (
+        <div className="flex flex-wrap gap-1 mt-2">
+          {labels.slice(0, 3).map((lbl) => (
             <span
-              className={`inline-flex items-center gap-1 text-[11px] tabular-nums ${
-                isOverdue ? 'text-rose-400' : 'text-zinc-500'
-              }`}
+              key={lbl}
+              className={`px-1.5 py-0.5 text-[10px] font-medium rounded border ${getLabelStyle(lbl)}`}
             >
-              <Calendar className="w-3 h-3" />
-              {new Date(task.dueDate).toLocaleDateString()}
+              {lbl}
             </span>
-          ) : (
-            <span />
+          ))}
+          {labels.length > 3 && (
+            <span className="px-1.5 py-0.5 text-[10px] text-zinc-500 border border-[#22242D] rounded">
+              +{labels.length - 3}
+            </span>
           )}
-          {task.assigneeId && <UserAvatar user={task.assigneeId} size={22} />}
+        </div>
+      )}
+
+      {(task.assigneeId || task.dueDate || subtasks.length > 0) && (
+        <div className="mt-3 pt-2 border-t border-[#1D1F27] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {task.dueDate && (
+              <span
+                className={`inline-flex items-center gap-1 text-[11px] tabular-nums shrink-0 ${
+                  isOverdue ? 'text-rose-400' : 'text-zinc-500'
+                }`}
+              >
+                <Calendar className="w-3 h-3" />
+                {new Date(task.dueDate).toLocaleDateString()}
+              </span>
+            )}
+            {subtasks.length > 0 && (
+              <span
+                className={`inline-flex items-center gap-1 text-[11px] tabular-nums shrink-0 ${
+                  completedSubtasks === subtasks.length ? 'text-emerald-400' : 'text-zinc-500'
+                }`}
+                title={`${completedSubtasks} of ${subtasks.length} subtasks completed`}
+              >
+                <CheckSquare className="w-3 h-3" />
+                {completedSubtasks}/{subtasks.length}
+              </span>
+            )}
+          </div>
+          {task.assigneeId && (
+            <div className="inline-flex items-center gap-1.5 min-w-0 ml-auto">
+              <UserAvatar user={task.assigneeId} size={20} />
+              <span className="text-[11px] text-zinc-300 truncate max-w-[120px]">{task.assigneeId.name}</span>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -150,6 +191,7 @@ export function ProjectDetailsPage() {
 
   const [view, setView] = useState<'board' | 'list' | 'github'>('board');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
+  const [labelFilter, setLabelFilter] = useState<string>('all');
   const [showNewTask, setShowNewTask] = useState(false);
 
   const [title, setTitle] = useState('');
@@ -157,9 +199,13 @@ export function ProjectDetailsPage() {
   const [priority, setPriority] = useState<'low' | 'medium' | 'high'>('medium');
   const [assigneeId, setAssigneeId] = useState<string>('');
   const [dueDate, setDueDate] = useState<string>('');
+  const [newTaskLabels, setNewTaskLabels] = useState<string[]>([]);
+  const [newTaskLabelInput, setNewTaskLabelInput] = useState('');
 
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [commentText, setCommentText] = useState('');
+  const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
+  const [detailLabelInput, setDetailLabelInput] = useState('');
   const [ghTab, setGhTab] = useState<'issues' | 'pulls' | 'commits'>('issues');
 
   useEffect(() => {
@@ -241,46 +287,114 @@ export function ProjectDetailsPage() {
         status: 'todo',
         assigneeId: assigneeId || null,
         dueDate: dueDate || null,
+        labels: newTaskLabels,
       }),
     onSuccess: () => {
       toast.success('Task created');
       queryClient.invalidateQueries({ queryKey: ['project', id] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
       setShowNewTask(false);
       setTitle('');
       setDescription('');
       setAssigneeId('');
       setDueDate('');
+      setNewTaskLabels([]);
+      setNewTaskLabelInput('');
     },
-    onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to create task'),
+    onError: (err) => toast.error(getSafeErrorMessage(err, 'Failed to create task')),
   });
 
   const updateTaskMutation = useMutation({
     mutationFn: ({ taskId, payload }: { taskId: string; payload: Record<string, any> }) =>
       api.patch(`/tasks/${taskId}`, payload),
+    onMutate: async ({ taskId, payload }) => {
+      await queryClient.cancelQueries({ queryKey: ['project', id] });
+      const previousProject = queryClient.getQueryData<any>(['project', id]);
+      const previousSelected = selectedTask;
+
+      const patchTask = (task: Task): Task => {
+        const next: Task = { ...task, ...payload };
+        if ('assigneeId' in payload) {
+          if (!payload.assigneeId) {
+            next.assigneeId = null;
+          } else {
+            const found = (previousProject?.members || []).find(
+              (m: any) => (m._id || m.id) === payload.assigneeId
+            );
+            if (found) next.assigneeId = found;
+          }
+        }
+        return next;
+      };
+
+      if (previousProject?.tasks) {
+        queryClient.setQueryData(['project', id], {
+          ...previousProject,
+          tasks: previousProject.tasks.map((t: Task) => (t._id === taskId ? patchTask(t) : t)),
+        });
+      }
+      if (selectedTask && selectedTask._id === taskId) {
+        setSelectedTask(patchTask(selectedTask));
+      }
+      return { previousProject, previousSelected };
+    },
     onSuccess: (res) => {
       if (selectedTask && selectedTask._id === res.data.data._id) {
         setSelectedTask(res.data.data);
       }
+    },
+    onError: (err, _, context) => {
+      if (context?.previousProject) {
+        queryClient.setQueryData(['project', id], context.previousProject);
+      }
+      if (context?.previousSelected) {
+        setSelectedTask(context.previousSelected);
+      }
+      toast.error(getSafeErrorMessage(err, 'Failed to update task'));
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['project', id] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
     },
-    onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to update task'),
   });
 
   const moveTaskMutation = useMutation({
     mutationFn: ({ taskId, status }: { taskId: string; status: Task['status'] }) =>
       api.patch(`/tasks/${taskId}/status`, { status }),
-    onSuccess: (_, vars) => {
-      if (selectedTask && selectedTask._id === vars.taskId) {
-        setSelectedTask({ ...selectedTask, status: vars.status });
+    onMutate: async ({ taskId, status }) => {
+      await queryClient.cancelQueries({ queryKey: ['project', id] });
+      const previousProject = queryClient.getQueryData<any>(['project', id]);
+      const previousSelected = selectedTask;
+
+      if (previousProject?.tasks) {
+        queryClient.setQueryData(['project', id], {
+          ...previousProject,
+          tasks: previousProject.tasks.map((t: Task) => (t._id === taskId ? { ...t, status } : t)),
+        });
       }
+      if (selectedTask && selectedTask._id === taskId) {
+        setSelectedTask({ ...selectedTask, status });
+      }
+      return { previousProject, previousSelected };
+    },
+    onError: (err, _, context) => {
+      if (context?.previousProject) {
+        queryClient.setQueryData(['project', id], context.previousProject);
+      }
+      if (context?.previousSelected) {
+        setSelectedTask(context.previousSelected);
+      }
+      toast.error(getSafeErrorMessage(err, 'Failed to update status'));
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['project', id] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
     },
-    onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to update status'),
   });
 
   const addCommentMutation = useMutation({
@@ -289,8 +403,9 @@ export function ProjectDetailsPage() {
       setCommentText('');
       queryClient.invalidateQueries({ queryKey: ['task', selectedTask?._id] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
     },
-    onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to post comment'),
+    onError: (err) => toast.error(getSafeErrorMessage(err, 'Failed to post comment')),
   });
 
   const deleteTaskMutation = useMutation({
@@ -342,12 +457,83 @@ export function ProjectDetailsPage() {
   }
 
   const allTasks: Task[] = project?.tasks || [];
-  const tasks =
-    priorityFilter === 'all' ? allTasks : allTasks.filter((t) => t.priority === priorityFilter);
+  const availableLabels = Array.from(
+    new Set(allTasks.flatMap((t) => t.labels || []).filter(Boolean))
+  ).sort();
+  const tasks = allTasks.filter((t) => {
+    if (priorityFilter !== 'all' && t.priority !== priorityFilter) return false;
+    if (labelFilter !== 'all' && !(t.labels || []).includes(labelFilter)) return false;
+    return true;
+  });
   const members: Array<User & { _id?: string; role?: string }> = project?.members || [];
   const linkedIssueNumbers = new Set(
     allTasks.map((t) => t.githubIssueNumber).filter((n): n is number => typeof n === 'number')
   );
+
+  const addLabelToNewTask = (raw: string) => {
+    const clean = raw.trim().toLowerCase().slice(0, 24);
+    if (!clean) return;
+    setNewTaskLabels((prev) => (prev.includes(clean) || prev.length >= 8 ? prev : [...prev, clean]));
+    setNewTaskLabelInput('');
+  };
+
+  const addLabelToSelected = (raw: string) => {
+    if (!selectedTask) return;
+    const clean = raw.trim().toLowerCase().slice(0, 24);
+    if (!clean) return;
+    const current = selectedTask.labels || [];
+    if (current.includes(clean) || current.length >= 8) return;
+    updateTaskMutation.mutate({
+      taskId: selectedTask._id,
+      payload: { labels: [...current, clean] },
+    });
+    setDetailLabelInput('');
+  };
+
+  const removeLabelFromSelected = (label: string) => {
+    if (!selectedTask) return;
+    const next = (selectedTask.labels || []).filter((l) => l !== label);
+    updateTaskMutation.mutate({
+      taskId: selectedTask._id,
+      payload: { labels: next },
+    });
+  };
+
+  const addSubtaskToSelected = () => {
+    if (!selectedTask) return;
+    const clean = newSubtaskTitle.trim().slice(0, 140);
+    if (!clean) return;
+    const current: TaskSubtask[] = selectedTask.subtasks || [];
+    if (current.length >= 30) {
+      toast.error('Maximum 30 subtasks per task');
+      return;
+    }
+    updateTaskMutation.mutate({
+      taskId: selectedTask._id,
+      payload: { subtasks: [...current, { title: clean, completed: false }] },
+    });
+    setNewSubtaskTitle('');
+  };
+
+  const toggleSubtaskOnSelected = (index: number) => {
+    if (!selectedTask) return;
+    const next = (selectedTask.subtasks || []).map((s, i) =>
+      i === index ? { ...s, completed: !s.completed } : s
+    );
+    updateTaskMutation.mutate({
+      taskId: selectedTask._id,
+      payload: { subtasks: next },
+    });
+  };
+
+  const deleteSubtaskFromSelected = (index: number) => {
+    if (!selectedTask) return;
+    const next = (selectedTask.subtasks || []).filter((_, i) => i !== index);
+    updateTaskMutation.mutate({
+      taskId: selectedTask._id,
+      payload: { subtasks: next },
+    });
+  };
 
   return (
     <div className="space-y-5 max-w-7xl mx-auto">
@@ -419,18 +605,35 @@ export function ProjectDetailsPage() {
         </div>
 
         {view !== 'github' && (
-          <div className="flex items-center gap-0.5 bg-[#13141A] p-0.5 rounded-md border border-[#22242D] overflow-x-auto max-w-full">
-            {['all', 'high', 'medium', 'low'].map((p) => (
-              <button
-                key={p}
-                onClick={() => setPriorityFilter(p)}
-                className={`px-2.5 py-1 text-xs font-medium rounded capitalize transition-colors ${
-                  priorityFilter === p ? 'bg-[#22242D] text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'
-                }`}
+          <div className="flex flex-wrap items-center gap-2">
+            {availableLabels.length > 0 && (
+              <select
+                aria-label="Filter by label"
+                value={labelFilter}
+                onChange={(e) => setLabelFilter(e.target.value)}
+                className="bg-[#13141A] border border-[#22242D] rounded-md px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-blue-500"
               >
-                {p}
-              </button>
-            ))}
+                <option value="all">All labels</option>
+                {availableLabels.map((lbl) => (
+                  <option key={lbl} value={lbl}>
+                    {lbl}
+                  </option>
+                ))}
+              </select>
+            )}
+            <div className="flex items-center gap-0.5 bg-[#13141A] p-0.5 rounded-md border border-[#22242D] overflow-x-auto max-w-full">
+              {['all', 'high', 'medium', 'low'].map((p) => (
+                <button
+                  key={p}
+                  onClick={() => setPriorityFilter(p)}
+                  className={`px-2.5 py-1 text-xs font-medium rounded capitalize transition-colors ${
+                    priorityFilter === p ? 'bg-[#22242D] text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'
+                  }`}
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </div>
@@ -476,6 +679,24 @@ export function ProjectDetailsPage() {
                     >
                       {task.title}
                     </button>
+                    {((task.labels && task.labels.length > 0) || (task.subtasks && task.subtasks.length > 0)) && (
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                        {(task.labels || []).map((lbl) => (
+                          <span
+                            key={lbl}
+                            className={`px-1.5 py-0.5 text-[10px] font-medium rounded border ${getLabelStyle(lbl)}`}
+                          >
+                            {lbl}
+                          </span>
+                        ))}
+                        {task.subtasks && task.subtasks.length > 0 && (
+                          <span className="inline-flex items-center gap-1 text-[10px] text-zinc-500 tabular-nums">
+                            <CheckSquare className="w-3 h-3" />
+                            {task.subtasks.filter((s) => s.completed).length}/{task.subtasks.length}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </td>
                   <td className="py-2.5 px-3">
                     <select
@@ -744,6 +965,60 @@ export function ProjectDetailsPage() {
                   />
                 </div>
               </div>
+              <div>
+                <label className="block text-xs font-medium text-zinc-300 mb-1">Labels</label>
+                <div className="flex flex-wrap gap-1.5 mb-2">
+                  {newTaskLabels.map((lbl) => (
+                    <span
+                      key={lbl}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded border ${getLabelStyle(lbl)}`}
+                    >
+                      {lbl}
+                      <button
+                        type="button"
+                        onClick={() => setNewTaskLabels((prev) => prev.filter((item) => item !== lbl))}
+                        aria-label={`Remove label ${lbl}`}
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    value={newTaskLabelInput}
+                    onChange={(e) => setNewTaskLabelInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addLabelToNewTask(newTaskLabelInput);
+                      }
+                    }}
+                    maxLength={24}
+                    placeholder="Add label and press Enter"
+                    className="flex-1 bg-[#09090B] border border-[#22242D] rounded-md px-3 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-blue-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => addLabelToNewTask(newTaskLabelInput)}
+                    className="px-2.5 py-1.5 bg-[#191B22] hover:bg-[#22242D] border border-[#22242D] rounded-md text-xs text-zinc-200"
+                  >
+                    Add
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {PRESET_LABELS.filter((p) => !newTaskLabels.includes(p)).map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => addLabelToNewTask(preset)}
+                      className="px-1.5 py-0.5 text-[10px] text-zinc-400 hover:text-zinc-100 bg-[#09090B] border border-[#22242D] rounded"
+                    >
+                      + {preset}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setShowNewTask(false)} className="px-3 py-1.5 text-xs text-zinc-400">
                   Cancel
@@ -792,7 +1067,7 @@ export function ProjectDetailsPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2.5 mb-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
               <div>
                 <label className="block text-[11px] text-zinc-500 mb-1">Status</label>
                 <select
@@ -853,11 +1128,170 @@ export function ProjectDetailsPage() {
                   })}
                 </select>
               </div>
+
+              <div>
+                <label className="block text-[11px] text-zinc-500 mb-1">Due date</label>
+                <input
+                  type="date"
+                  value={selectedTask.dueDate ? selectedTask.dueDate.slice(0, 10) : ''}
+                  onChange={(e) =>
+                    updateTaskMutation.mutate({
+                      taskId: selectedTask._id,
+                      payload: { dueDate: e.target.value || null },
+                    })
+                  }
+                  className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-2 py-1 text-xs text-zinc-200"
+                />
+              </div>
             </div>
 
-            <p className="text-[13px] text-zinc-300 leading-relaxed mb-5">
+            <p className="text-[13px] text-zinc-300 leading-relaxed mb-4">
               {selectedTask.description || 'No description provided.'}
             </p>
+
+            {/* Labels Editor */}
+            <div className="border-t border-[#22242D] pt-3.5 mb-4">
+              <h3 className="text-xs font-medium text-zinc-400 inline-flex items-center gap-1.5 mb-2.5">
+                <Tag className="w-3.5 h-3.5" /> Labels
+              </h3>
+              <div className="flex flex-wrap gap-1.5 mb-2">
+                {(selectedTask.labels || []).map((lbl) => (
+                  <span
+                    key={lbl}
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded border ${getLabelStyle(lbl)}`}
+                  >
+                    {lbl}
+                    <button
+                      type="button"
+                      onClick={() => removeLabelFromSelected(lbl)}
+                      aria-label={`Remove label ${lbl}`}
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  addLabelToSelected(detailLabelInput);
+                }}
+                className="flex gap-2"
+              >
+                <input
+                  value={detailLabelInput}
+                  onChange={(e) => setDetailLabelInput(e.target.value)}
+                  maxLength={24}
+                  placeholder="Add label…"
+                  className="flex-1 bg-[#09090B] border border-[#22242D] rounded-md px-2.5 py-1 text-xs text-zinc-100 focus:outline-none focus:border-blue-500"
+                />
+                <button
+                  type="submit"
+                  className="px-2.5 py-1 bg-[#191B22] hover:bg-[#22242D] border border-[#22242D] rounded-md text-xs text-zinc-200"
+                >
+                  Add
+                </button>
+              </form>
+              <div className="flex flex-wrap gap-1 mt-2">
+                {PRESET_LABELS.filter((p) => !(selectedTask.labels || []).includes(p)).map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => addLabelToSelected(preset)}
+                    className="px-1.5 py-0.5 text-[10px] text-zinc-400 hover:text-zinc-100 bg-[#09090B] border border-[#22242D] rounded"
+                  >
+                    + {preset}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Subtasks Checklist */}
+            <div className="border-t border-[#22242D] pt-3.5 mb-4">
+              {(() => {
+                const list = selectedTask.subtasks || [];
+                const doneCount = list.filter((s) => s.completed).length;
+                const pct = list.length > 0 ? Math.round((doneCount / list.length) * 100) : 0;
+                return (
+                  <>
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="text-xs font-medium text-zinc-400 inline-flex items-center gap-1.5">
+                        <CheckSquare className="w-3.5 h-3.5" /> Subtasks
+                      </h3>
+                      {list.length > 0 && (
+                        <span className="text-[11px] text-zinc-500 tabular-nums">
+                          {doneCount}/{list.length} ({pct}%)
+                        </span>
+                      )}
+                    </div>
+                    {list.length > 0 && (
+                      <div className="h-1.5 bg-[#09090B] rounded-full overflow-hidden mb-3">
+                        <div
+                          className="h-full bg-emerald-500 transition-all duration-200"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    )}
+                    <div className="space-y-1.5 mb-2.5">
+                      {list.map((sub, idx) => (
+                        <div
+                          key={sub._id || `${sub.title}-${idx}`}
+                          className="group flex items-center justify-between gap-2 bg-[#0E0F13] border border-[#22242D] rounded-md px-2.5 py-1.5"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => toggleSubtaskOnSelected(idx)}
+                            className="flex items-center gap-2 min-w-0 text-left flex-1"
+                          >
+                            {sub.completed ? (
+                              <CheckSquare className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                            ) : (
+                              <Square className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                            )}
+                            <span
+                              className={`text-xs truncate ${
+                                sub.completed ? 'line-through text-zinc-500' : 'text-zinc-200'
+                              }`}
+                            >
+                              {sub.title}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteSubtaskFromSelected(idx)}
+                            aria-label="Delete subtask"
+                            className="text-zinc-600 hover:text-rose-400 p-0.5 shrink-0"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        addSubtaskToSelected();
+                      }}
+                      className="flex gap-2"
+                    >
+                      <input
+                        value={newSubtaskTitle}
+                        onChange={(e) => setNewSubtaskTitle(e.target.value)}
+                        maxLength={140}
+                        placeholder="Add a subtask…"
+                        className="flex-1 bg-[#09090B] border border-[#22242D] rounded-md px-2.5 py-1 text-xs text-zinc-100 focus:outline-none focus:border-blue-500"
+                      />
+                      <button
+                        type="submit"
+                        className="px-2.5 py-1 bg-[#191B22] hover:bg-[#22242D] border border-[#22242D] rounded-md text-xs text-zinc-200"
+                      >
+                        Add
+                      </button>
+                    </form>
+                  </>
+                );
+              })()}
+            </div>
 
             <div className="border-t border-[#22242D] pt-4">
               <h3 className="text-xs font-medium text-zinc-400 inline-flex items-center gap-1.5 mb-3">
