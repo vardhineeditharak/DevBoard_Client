@@ -2,13 +2,12 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Folder,
+  FolderKanban,
   CheckCircle2,
   Clock,
   GitBranch,
   Star,
   GitFork,
-  ArrowRight,
   MessageSquare,
   PlusCircle,
   Users,
@@ -24,24 +23,9 @@ import {
   CartesianGrid,
 } from 'recharts';
 import { api } from '../lib/api';
-import { useAuth } from '../context/AuthContext';
 import type { Activity, Project, Task } from '../types';
 
-function Sparkline({ color }: { color: string }) {
-  return (
-    <svg viewBox="0 0 64 28" className="w-16 h-7 shrink-0" fill="none">
-      <path
-        d="M2 22 C14 20, 20 12, 32 14 C44 16, 50 6, 62 4"
-        stroke={color}
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 export function DashboardPage() {
-  const { user } = useAuth();
   const [range, setRange] = useState<'7D' | '30D' | '90D'>('7D');
 
   const { data, isLoading } = useQuery({
@@ -52,49 +36,43 @@ export function DashboardPage() {
     },
   });
 
-  const firstName = user?.name?.split(' ')[0] || 'Developer';
   const stats = data?.stats || { totalProjects: 0, completedTasks: 0, pendingTasks: 0, githubRepos: 0 };
   const recentProjects: Project[] = data?.recentProjects || [];
   const recentActivity: Activity[] = data?.recentActivity || [];
   const upcomingDeadlines: Task[] = data?.upcomingDeadlines || [];
   const chartData = data?.chartData || [];
 
-  const statCards = [
+  const totalTasks = stats.completedTasks + stats.pendingTasks;
+  const completionRate = totalTasks > 0 ? Math.round((stats.completedTasks / totalTasks) * 100) : 0;
+
+  const statItems = [
     {
-      label: 'Total Projects',
+      label: 'Projects',
       value: stats.totalProjects,
-      trend: '+1 this week',
-      trendColor: 'text-emerald-400',
-      icon: Folder,
-      iconBg: 'bg-blue-500/15 text-blue-400',
-      sparkColor: '#3B82F6',
+      meta: `${recentProjects.filter((p) => p.status === 'active').length} active`,
+      icon: FolderKanban,
+      accent: 'text-blue-400',
     },
     {
-      label: 'Completed Tasks',
+      label: 'Completed tasks',
       value: stats.completedTasks,
-      trend: '+12%',
-      trendColor: 'text-emerald-400',
+      meta: `${completionRate}% completion`,
       icon: CheckCircle2,
-      iconBg: 'bg-emerald-500/15 text-emerald-400',
-      sparkColor: '#10B981',
+      accent: 'text-emerald-400',
     },
     {
-      label: 'Pending Tasks',
+      label: 'Open tasks',
       value: stats.pendingTasks,
-      trend: 'Active queue',
-      trendColor: 'text-amber-400',
+      meta: `${upcomingDeadlines.length} with due dates`,
       icon: Clock,
-      iconBg: 'bg-amber-500/15 text-amber-400',
-      sparkColor: '#F59E0B',
+      accent: 'text-amber-400',
     },
     {
-      label: 'GitHub Repos',
+      label: 'Synced repos',
       value: stats.githubRepos,
-      trend: 'Synced',
-      trendColor: 'text-indigo-400',
+      meta: 'Read-only mirror',
       icon: GitBranch,
-      iconBg: 'bg-indigo-500/15 text-indigo-400',
-      sparkColor: '#8B5CF6',
+      accent: 'text-zinc-300',
     },
   ];
 
@@ -102,7 +80,7 @@ export function DashboardPage() {
     switch (type) {
       case 'github_import':
       case 'github_sync':
-        return <GitBranch className="w-3.5 h-3.5 text-indigo-400" />;
+        return <GitBranch className="w-3.5 h-3.5 text-zinc-300" />;
       case 'task_completed':
         return <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />;
       case 'comment_added':
@@ -110,23 +88,23 @@ export function DashboardPage() {
       case 'project_created':
         return <PlusCircle className="w-3.5 h-3.5 text-amber-400" />;
       default:
-        return <Users className="w-3.5 h-3.5 text-purple-400" />;
+        return <Users className="w-3.5 h-3.5 text-zinc-400" />;
     }
   };
 
-  const priorityBadge = (priority: string) => {
-    if (priority === 'high') return 'bg-rose-500/15 text-rose-400 border-rose-500/30';
-    if (priority === 'medium') return 'bg-amber-500/15 text-amber-400 border-amber-500/30';
-    return 'bg-blue-500/15 text-blue-400 border-blue-500/30';
+  const priorityPill = (priority: string) => {
+    if (priority === 'high') return 'bg-rose-500/10 text-rose-400 border-rose-500/25';
+    if (priority === 'medium') return 'bg-amber-500/10 text-amber-400 border-amber-500/25';
+    return 'bg-zinc-500/10 text-zinc-300 border-zinc-600/30';
   };
 
   if (isLoading) {
     return (
-      <div className="space-y-6 animate-pulse">
-        <div className="h-12 w-64 bg-[#151A26] rounded-lg" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="max-w-7xl mx-auto space-y-5 animate-pulse">
+        <div className="h-8 w-40 bg-[#13141A] rounded" />
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 bg-[#151A26] rounded-xl border border-[#1E2536]" />
+            <div key={i} className="h-24 bg-[#13141A] border border-[#22242D] rounded-lg" />
           ))}
         </div>
       </div>
@@ -135,115 +113,120 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Greeting */}
-      <div>
-        <h1 className="text-2xl lg:text-3xl font-bold text-white tracking-tight">
-          Good morning, {firstName}!
-        </h1>
-        <p className="text-sm text-gray-400 mt-1">
-          Here's what's happening with your projects today.
-        </p>
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-semibold text-zinc-100 tracking-tight">Overview</h1>
+          <p className="text-[13px] text-zinc-400 mt-0.5">
+            Project velocity, open queue, and repository activity across your workspaces.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/github"
+            className="btn-press px-3 py-1.5 bg-[#13141A] hover:bg-[#1B1D24] border border-[#22242D] text-zinc-200 text-xs font-medium rounded-md"
+          >
+            Import repository
+          </Link>
+          <Link
+            to="/projects"
+            className="btn-press px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-md"
+          >
+            New project
+          </Link>
+        </div>
       </div>
 
-      {/* KPI Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {statCards.map((card) => {
-          const Icon = card.icon;
+      {/* Unified KPI Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 bg-[#13141A] border border-[#22242D] rounded-lg divide-y sm:divide-y-0 sm:divide-x divide-[#22242D]">
+        {statItems.map((item) => {
+          const Icon = item.icon;
           return (
-            <div
-              key={card.label}
-              className="bg-[#151A26] border border-[#1E2536] rounded-xl p-5 flex items-center justify-between hover:border-[#2C3650] transition-colors"
-            >
-              <div className="flex items-start gap-3.5">
-                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${card.iconBg}`}>
-                  <Icon className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-white leading-none">{card.value}</p>
-                  <p className="text-xs text-gray-400 mt-1.5">{card.label}</p>
-                  <p className={`text-xs font-medium mt-1 ${card.trendColor}`}>{card.trend}</p>
-                </div>
+            <div key={item.label} className="p-4 flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs text-zinc-400 font-medium">{item.label}</p>
+                <p className="text-2xl font-semibold text-zinc-100 tabular-nums mt-1 leading-none">
+                  {item.value}
+                </p>
+                <p className="text-[11px] text-zinc-500 mt-2">{item.meta}</p>
               </div>
-              <Sparkline color={card.sparkColor} />
+              <Icon className={`w-4 h-4 mt-0.5 ${item.accent}`} />
             </div>
           );
         })}
       </div>
 
-      {/* Main Grid: Left (Projects + Chart) & Right (Activity + Deadlines) */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <div className="xl:col-span-2 space-y-6">
-          {/* Your Projects */}
-          <section className="bg-[#151A26] border border-[#1E2536] rounded-xl p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-semibold text-white">Your Projects</h2>
-              <Link
-                to="/projects"
-                className="text-xs font-medium text-indigo-400 hover:text-indigo-300 flex items-center gap-1"
-              >
-                View all <ArrowRight className="w-3.5 h-3.5" />
+      {/* Main Grid */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+        <div className="xl:col-span-2 space-y-5">
+          {/* Active Projects */}
+          <section className="bg-[#13141A] border border-[#22242D] rounded-lg">
+            <div className="px-4 py-3 border-b border-[#22242D] flex items-center justify-between">
+              <h2 className="text-sm font-medium text-zinc-100">Active projects</h2>
+              <Link to="/projects" className="text-xs text-blue-400 hover:text-blue-300 font-medium">
+                View all
               </Link>
             </div>
 
             {recentProjects.length === 0 ? (
-              <div className="text-center py-8 border border-dashed border-[#1E2536] rounded-lg">
-                <p className="text-sm text-gray-400">No projects yet.</p>
+              <div className="p-8 text-center">
+                <p className="text-sm text-zinc-300">No projects in this workspace</p>
+                <p className="text-xs text-zinc-500 mt-1">
+                  Create a project or import a public GitHub repository to begin tracking tasks.
+                </p>
                 <Link
                   to="/projects"
-                  className="inline-block mt-2 text-xs font-medium text-indigo-400 hover:underline"
+                  className="btn-press inline-block mt-3 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-md"
                 >
-                  Create your first project
+                  Create project
                 </Link>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#22242D]">
                 {recentProjects.map((project) => (
                   <Link
                     key={project._id}
                     to={`/projects/${project._id}`}
-                    className="bg-[#0F131C] border border-[#1E2536] hover:border-[#3B49DF]/60 rounded-xl p-4 flex flex-col justify-between transition-colors"
+                    className="p-4 hover:bg-[#181A22] transition-colors flex flex-col justify-between"
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-3">
-                        <div
-                          className="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold text-white"
-                          style={{ backgroundColor: project.color || '#3B82F6' }}
-                        >
-                          {project.name.slice(0, 2).toUpperCase()}
-                        </div>
+                      <div className="flex items-center justify-between gap-2 mb-2.5">
                         <span
-                          className={`px-2 py-0.5 text-[11px] font-medium rounded-full ${
+                          className="w-2.5 h-2.5 rounded-full shrink-0"
+                          style={{ backgroundColor: project.color || '#3B82F6' }}
+                        />
+                        <span
+                          className={`px-2 py-0.5 text-[11px] font-medium rounded border ${
                             project.status === 'active'
-                              ? 'bg-emerald-500/15 text-emerald-400'
-                              : 'bg-blue-500/15 text-blue-400'
+                              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                              : 'bg-sky-500/10 text-sky-400 border-sky-500/20'
                           }`}
                         >
                           {project.status === 'active' ? 'Active' : 'Planning'}
                         </span>
                       </div>
-
-                      <h3 className="text-sm font-semibold text-white truncate">{project.name}</h3>
-                      <p className="text-xs text-gray-400 truncate mt-0.5">
-                        {project.repoFullName || 'Local project'}
+                      <h3 className="text-sm font-semibold text-zinc-100 truncate">{project.name}</h3>
+                      <p className="text-xs text-zinc-500 font-mono truncate mt-0.5">
+                        {project.repoFullName || 'local'}
                       </p>
                     </div>
 
-                    <div className="mt-4 space-y-2.5">
+                    <div className="mt-4 space-y-2">
                       <div className="flex items-center gap-2">
-                        <div className="flex-1 h-1.5 bg-[#1E2536] rounded-full overflow-hidden">
+                        <div className="flex-1 h-1 bg-[#22242D] rounded-full overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-indigo-500"
+                            className="h-full bg-blue-500 rounded-full"
                             style={{ width: `${project.progress || 0}%` }}
                           />
                         </div>
-                        <span className="text-xs text-gray-300 font-medium">
+                        <span className="text-[11px] text-zinc-400 tabular-nums font-medium">
                           {project.progress || 0}%
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between text-xs text-gray-400 pt-1 border-t border-[#1E2536]/60">
+                      <div className="flex items-center justify-between text-[11px] text-zinc-500 tabular-nums pt-1">
                         <div className="flex items-center gap-2.5">
-                          <span className="flex items-center gap-1">
+                          <span className="inline-flex items-center gap-1">
                             <Star className="w-3 h-3 text-amber-400" />
                             {project.githubRepo?.stars
                               ? project.githubRepo.stars >= 1000
@@ -251,8 +234,8 @@ export function DashboardPage() {
                                 : project.githubRepo.stars
                               : 0}
                           </span>
-                          <span className="flex items-center gap-1">
-                            <GitFork className="w-3 h-3 text-gray-400" />
+                          <span className="inline-flex items-center gap-1">
+                            <GitFork className="w-3 h-3" />
                             {project.githubRepo?.forks
                               ? project.githubRepo.forks >= 1000
                                 ? `${(project.githubRepo.forks / 1000).toFixed(1)}k`
@@ -269,17 +252,20 @@ export function DashboardPage() {
             )}
           </section>
 
-          {/* Development Progress Chart */}
-          <section className="bg-[#151A26] border border-[#1E2536] rounded-xl p-5">
+          {/* Task Velocity Chart */}
+          <section className="bg-[#13141A] border border-[#22242D] rounded-lg p-4">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <h2 className="text-base font-semibold text-white">Development Progress</h2>
-              <div className="flex items-center gap-1 bg-[#0F131C] p-1 rounded-lg border border-[#1E2536]">
+              <div>
+                <h2 className="text-sm font-medium text-zinc-100">Task throughput</h2>
+                <p className="text-xs text-zinc-500 mt-0.5">Created vs completed tasks over the selected window</p>
+              </div>
+              <div className="flex items-center gap-1 bg-[#0E0F13] p-0.5 rounded-md border border-[#22242D]">
                 {(['7D', '30D', '90D'] as const).map((r) => (
                   <button
                     key={r}
                     onClick={() => setRange(r)}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
-                      range === r ? 'bg-[#3B49DF] text-white' : 'text-gray-400 hover:text-white'
+                    className={`px-2.5 py-1 text-[11px] font-medium rounded transition-colors ${
+                      range === r ? 'bg-[#22242D] text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'
                     }`}
                   >
                     {r}
@@ -292,43 +278,43 @@ export function DashboardPage() {
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData}>
                   <defs>
-                    <linearGradient id="colorCompleted" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.35} />
+                    <linearGradient id="fillCompleted" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#10B981" stopOpacity={0.25} />
+                      <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
+                    </linearGradient>
+                    <linearGradient id="fillCreated" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.25} />
                       <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
                     </linearGradient>
-                    <linearGradient id="colorCreated" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0} />
-                    </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1E2536" vertical={false} />
-                  <XAxis dataKey="name" stroke="#6B7280" fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis stroke="#6B7280" fontSize={12} tickLine={false} axisLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1E2029" vertical={false} />
+                  <XAxis dataKey="name" stroke="#71717A" fontSize={11} tickLine={false} axisLine={false} />
+                  <YAxis stroke="#71717A" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#0F131C',
-                      borderColor: '#1E2536',
-                      borderRadius: '8px',
+                      backgroundColor: '#0E0F13',
+                      borderColor: '#22242D',
+                      borderRadius: '6px',
                       fontSize: '12px',
                     }}
                   />
                   <Area
                     type="monotone"
                     dataKey="completed"
-                    name="Tasks Completed"
-                    stroke="#3B82F6"
-                    strokeWidth={2}
+                    name="Completed"
+                    stroke="#10B981"
+                    strokeWidth={1.75}
                     fillOpacity={1}
-                    fill="url(#colorCompleted)"
+                    fill="url(#fillCompleted)"
                   />
                   <Area
                     type="monotone"
                     dataKey="created"
-                    name="Tasks Created"
-                    stroke="#8B5CF6"
-                    strokeWidth={2}
+                    name="Created"
+                    stroke="#3B82F6"
+                    strokeWidth={1.75}
                     fillOpacity={1}
-                    fill="url(#colorCreated)"
+                    fill="url(#fillCreated)"
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -336,28 +322,28 @@ export function DashboardPage() {
           </section>
         </div>
 
-        {/* Right Column: Recent Activity + Upcoming Deadlines */}
-        <div className="space-y-6">
-          <section className="bg-[#151A26] border border-[#1E2536] rounded-xl p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-semibold text-white">Recent Activity</h2>
-              <Link to="/analytics" className="text-xs font-medium text-indigo-400 hover:text-indigo-300">
-                View all →
+        {/* Right Column */}
+        <div className="space-y-5">
+          <section className="bg-[#13141A] border border-[#22242D] rounded-lg">
+            <div className="px-4 py-3 border-b border-[#22242D] flex items-center justify-between">
+              <h2 className="text-sm font-medium text-zinc-100">Recent activity</h2>
+              <Link to="/analytics" className="text-xs text-blue-400 hover:text-blue-300 font-medium">
+                View all
               </Link>
             </div>
 
             {recentActivity.length === 0 ? (
-              <p className="text-xs text-gray-400 py-4">No recent activity yet.</p>
+              <p className="p-4 text-xs text-zinc-500">No recorded events yet.</p>
             ) : (
-              <div className="space-y-3.5">
+              <div className="divide-y divide-[#22242D]">
                 {recentActivity.slice(0, 5).map((act) => (
-                  <div key={act._id} className="flex items-start gap-3">
-                    <div className="w-7 h-7 rounded-full bg-[#0F131C] border border-[#1E2536] flex items-center justify-center shrink-0 mt-0.5">
+                  <div key={act._id} className="px-4 py-3 flex items-start gap-3">
+                    <div className="w-6 h-6 rounded bg-[#0E0F13] border border-[#22242D] flex items-center justify-center shrink-0 mt-0.5">
                       {getActivityIcon(act.type)}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs text-gray-200 leading-relaxed">{act.message}</p>
-                      <p className="text-[11px] text-gray-500 mt-0.5">
+                      <p className="text-xs text-zinc-200 leading-relaxed">{act.message}</p>
+                      <p className="text-[11px] text-zinc-500 tabular-nums mt-0.5">
                         {new Date(act.createdAt).toLocaleDateString()}
                       </p>
                     </div>
@@ -367,34 +353,31 @@ export function DashboardPage() {
             )}
           </section>
 
-          <section className="bg-[#151A26] border border-[#1E2536] rounded-xl p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-semibold text-white">Upcoming Deadlines</h2>
-              <Link to="/tasks" className="text-xs font-medium text-indigo-400 hover:text-indigo-300">
-                View all →
+          <section className="bg-[#13141A] border border-[#22242D] rounded-lg">
+            <div className="px-4 py-3 border-b border-[#22242D] flex items-center justify-between">
+              <h2 className="text-sm font-medium text-zinc-100">Upcoming deadlines</h2>
+              <Link to="/tasks" className="text-xs text-blue-400 hover:text-blue-300 font-medium">
+                View all
               </Link>
             </div>
 
             {upcomingDeadlines.length === 0 ? (
-              <p className="text-xs text-gray-400 py-4">No upcoming deadlines.</p>
+              <p className="p-4 text-xs text-zinc-500">No scheduled deadlines.</p>
             ) : (
-              <div className="space-y-3">
+              <div className="divide-y divide-[#22242D]">
                 {upcomingDeadlines.map((task) => (
-                  <div
-                    key={task._id}
-                    className="flex items-center justify-between gap-2 py-2 border-b border-[#1E2536]/60 last:border-0"
-                  >
+                  <div key={task._id} className="px-4 py-3 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span
-                        className={`px-2 py-0.5 text-[11px] font-medium rounded-full border capitalize shrink-0 ${priorityBadge(
+                        className={`px-1.5 py-0.5 text-[10px] font-medium rounded border capitalize shrink-0 ${priorityPill(
                           task.priority
                         )}`}
                       >
                         {task.priority}
                       </span>
-                      <span className="text-xs text-gray-200 truncate">{task.title}</span>
+                      <span className="text-xs text-zinc-200 truncate">{task.title}</span>
                     </div>
-                    <span className="text-[11px] text-gray-400 flex items-center gap-1 shrink-0">
+                    <span className="text-[11px] text-zinc-500 tabular-nums inline-flex items-center gap-1 shrink-0">
                       <Calendar className="w-3 h-3" />
                       {task.dueDate ? new Date(task.dueDate).toLocaleDateString() : '—'}
                     </span>

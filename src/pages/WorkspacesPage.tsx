@@ -36,75 +36,73 @@ export function WorkspacesPage() {
     mutationFn: ({ wsId, email }: { wsId: string; email: string }) =>
       api.post(`/workspaces/${wsId}/members`, { email }),
     onSuccess: () => {
-      toast.success('Member added');
+      toast.success('Member invited');
       setMemberEmail('');
       setSelectedWs(null);
       queryClient.invalidateQueries({ queryKey: ['workspaces'] });
     },
-    onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to add member'),
+    onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to invite member'),
   });
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
+    <div className="space-y-5 max-w-6xl mx-auto">
       <div>
-        <h1 className="text-2xl font-bold text-white">Workspaces</h1>
-        <p className="text-sm text-gray-400 mt-0.5">Organize your personal and team engineering spaces.</p>
+        <h1 className="text-xl font-semibold text-zinc-100 tracking-tight">Workspaces</h1>
+        <p className="text-[13px] text-zinc-400 mt-0.5">Manage team spaces and collaborator access.</p>
       </div>
 
-      {/* Create Workspace */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           if (name.trim()) createMutation.mutate();
         }}
-        className="bg-[#151A26] border border-[#1E2536] rounded-xl p-5 flex flex-wrap gap-3 items-end"
+        className="bg-[#13141A] border border-[#22242D] rounded-lg p-4 flex flex-wrap gap-3 items-end"
       >
         <div className="flex-1 min-w-[200px]">
-          <label className="block text-xs font-medium text-gray-300 mb-1">Workspace Name</label>
+          <label className="block text-xs font-medium text-zinc-300 mb-1">Workspace name</label>
           <input
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Core Platform Team"
-            className="w-full bg-[#0B0E14] border border-[#1E2536] rounded-lg px-3 py-2 text-sm text-white"
+            placeholder="Core Platform Team"
+            className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-1.5 text-[13px] text-zinc-100 focus:outline-none focus:border-blue-500"
           />
         </div>
         <div className="flex-1 min-w-[200px]">
-          <label className="block text-xs font-medium text-gray-300 mb-1">Description</label>
+          <label className="block text-xs font-medium text-zinc-300 mb-1">Description</label>
           <input
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Optional description"
-            className="w-full bg-[#0B0E14] border border-[#1E2536] rounded-lg px-3 py-2 text-sm text-white"
+            placeholder="Optional scope"
+            className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-1.5 text-[13px] text-zinc-100 focus:outline-none focus:border-blue-500"
           />
         </div>
         <button
           type="submit"
-          className="px-4 py-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white text-sm font-medium rounded-lg flex items-center gap-2"
+          className="btn-press px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-md inline-flex items-center gap-1.5"
         >
-          <Plus className="w-4 h-4" /> Create
+          <Plus className="w-3.5 h-3.5" /> Create workspace
         </button>
       </form>
 
-      {/* Workspace List */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {workspaces.map((ws) => (
-          <div key={ws._id} className="bg-[#151A26] border border-[#1E2536] rounded-xl p-5 space-y-4">
+          <div key={ws._id} className="bg-[#13141A] border border-[#22242D] rounded-lg p-4 space-y-3.5">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
-                  <Users className="w-5 h-5" />
+                <div className="w-9 h-9 rounded-md bg-[#191B22] border border-[#22242D] text-blue-400 flex items-center justify-center">
+                  <Users className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-base font-semibold text-white">{ws.name}</h3>
-                  <p className="text-xs text-gray-400">{ws.description || 'Developer workspace'}</p>
+                  <h3 className="text-sm font-semibold text-zinc-100">{ws.name}</h3>
+                  <p className="text-xs text-zinc-500">{ws.description || 'Engineering workspace'}</p>
                 </div>
               </div>
               <button
                 onClick={() => setSelectedWs(selectedWs === ws._id ? null : ws._id)}
-                className="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1"
+                className="text-xs text-blue-400 hover:text-blue-300 inline-flex items-center gap-1 font-medium"
               >
-                <UserPlus className="w-3.5 h-3.5" /> Add Member
+                <UserPlus className="w-3.5 h-3.5" /> Invite
               </button>
             </div>
 
@@ -122,21 +120,21 @@ export function WorkspacesPage() {
                   value={memberEmail}
                   onChange={(e) => setMemberEmail(e.target.value)}
                   placeholder="teammate@example.com"
-                  className="flex-1 bg-[#0B0E14] border border-[#1E2536] rounded-lg px-3 py-1.5 text-xs text-white"
+                  className="flex-1 bg-[#09090B] border border-[#22242D] rounded-md px-3 py-1.5 text-xs text-zinc-100"
                 />
-                <button type="submit" className="px-3 py-1.5 bg-[#4F46E5] text-white text-xs rounded-lg">
-                  Invite
+                <button type="submit" className="btn-press px-3 py-1.5 bg-blue-600 text-white text-xs rounded-md font-medium">
+                  Add
                 </button>
               </form>
             )}
 
-            <div className="pt-2 border-t border-[#1E2536] flex flex-wrap gap-2">
+            <div className="pt-3 border-t border-[#22242D] flex flex-wrap gap-1.5">
               {ws.members.map((m, idx) => (
                 <span
                   key={idx}
-                  className="px-2.5 py-1 bg-[#0F131C] border border-[#1E2536] rounded-full text-xs text-gray-300"
+                  className="px-2 py-0.5 bg-[#0E0F13] border border-[#22242D] rounded text-[11px] text-zinc-300"
                 >
-                  {typeof m.user === 'object' ? m.user.name : 'Member'} ({m.role})
+                  {typeof m.user === 'object' ? m.user.name : 'Member'} · <span className="text-zinc-500">{m.role}</span>
                 </span>
               ))}
             </div>

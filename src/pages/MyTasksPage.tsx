@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Clock, Trash2 } from 'lucide-react';
+import { CheckCircle2, Circle, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../lib/api';
 import type { Task } from '../types';
@@ -23,7 +23,7 @@ export function MyTasksPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
-      toast.success('Task status updated');
+      toast.success('Task updated');
     },
     onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to update status'),
   });
@@ -39,19 +39,19 @@ export function MyTasksPage() {
   });
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
+    <div className="space-y-5 max-w-6xl mx-auto">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">My Tasks</h1>
-          <p className="text-sm text-gray-400 mt-0.5">All tasks across your workspaces and projects.</p>
+          <h1 className="text-xl font-semibold text-zinc-100 tracking-tight">My Tasks</h1>
+          <p className="text-[13px] text-zinc-400 mt-0.5">All tasks across your workspaces.</p>
         </div>
-        <div className="flex items-center gap-1 bg-[#151A26] p-1 rounded-lg border border-[#1E2536]">
+        <div className="flex items-center gap-0.5 bg-[#13141A] p-0.5 rounded-md border border-[#22242D]">
           {['all', 'todo', 'in-progress', 'review', 'done'].map((s) => (
             <button
               key={s}
               onClick={() => setStatus(s)}
-              className={`px-3 py-1 text-xs font-medium rounded-md capitalize transition-colors ${
-                status === s ? 'bg-[#3B49DF] text-white' : 'text-gray-400 hover:text-white'
+              className={`px-2.5 py-1 text-xs font-medium rounded capitalize transition-colors ${
+                status === s ? 'bg-[#22242D] text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'
               }`}
             >
               {s}
@@ -61,16 +61,16 @@ export function MyTasksPage() {
       </div>
 
       {isLoading ? (
-        <div className="h-48 bg-[#151A26] rounded-xl animate-pulse" />
+        <div className="h-48 bg-[#13141A] border border-[#22242D] rounded-lg animate-pulse" />
       ) : tasks.length === 0 ? (
-        <div className="bg-[#151A26] border border-dashed border-[#1E2536] rounded-xl p-12 text-center">
-          <CheckCircle2 className="w-10 h-10 text-gray-500 mx-auto mb-3" />
-          <p className="text-sm text-gray-300">No tasks match this filter.</p>
+        <div className="bg-[#13141A] border border-dashed border-[#2A2D39] rounded-lg p-12 text-center">
+          <CheckCircle2 className="w-8 h-8 text-zinc-600 mx-auto mb-2.5" />
+          <p className="text-sm text-zinc-300">No tasks in this view</p>
         </div>
       ) : (
-        <div className="bg-[#151A26] border border-[#1E2536] rounded-xl divide-y divide-[#1E2536]">
+        <div className="bg-[#13141A] border border-[#22242D] rounded-lg divide-y divide-[#22242D]">
           {tasks.map((task) => (
-            <div key={task._id} className="p-4 flex flex-wrap items-center justify-between gap-4 hover:bg-[#181E2C]">
+            <div key={task._id} className="px-4 py-3 flex flex-wrap items-center justify-between gap-4 hover:bg-[#171922] transition-colors">
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   onClick={() =>
@@ -79,28 +79,29 @@ export function MyTasksPage() {
                       nextStatus: task.status === 'done' ? 'todo' : 'done',
                     })
                   }
-                  className={`p-1 rounded-full ${
-                    task.status === 'done' ? 'text-emerald-400' : 'text-gray-500 hover:text-gray-300'
+                  className={`p-0.5 rounded-full ${
+                    task.status === 'done' ? 'text-emerald-400' : 'text-zinc-500 hover:text-zinc-300'
                   }`}
+                  aria-label="Toggle task completion"
                 >
-                  {task.status === 'done' ? <CheckCircle2 className="w-5 h-5" /> : <Clock className="w-5 h-5" />}
+                  {task.status === 'done' ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
                 </button>
                 <div className="min-w-0">
-                  <p className={`text-sm font-medium ${task.status === 'done' ? 'line-through text-gray-500' : 'text-white'}`}>
+                  <p className={`text-[13px] font-medium ${task.status === 'done' ? 'line-through text-zinc-500' : 'text-zinc-100'}`}>
                     {task.title}
                   </p>
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-zinc-500">
                     {typeof task.projectId === 'object' ? task.projectId.name : 'Project'} · Priority:{' '}
                     <span className="capitalize">{task.priority}</span>
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 <select
                   value={task.status}
                   onChange={(e) => statusMutation.mutate({ id: task._id, nextStatus: e.target.value })}
-                  className="bg-[#0B0E14] border border-[#1E2536] rounded-lg px-2.5 py-1.5 text-xs text-gray-200"
+                  className="bg-[#09090B] border border-[#22242D] rounded-md px-2.5 py-1 text-xs text-zinc-200"
                 >
                   <option value="todo">To Do</option>
                   <option value="in-progress">In Progress</option>
@@ -109,9 +110,10 @@ export function MyTasksPage() {
                 </select>
                 <button
                   onClick={() => deleteMutation.mutate(task._id)}
-                  className="p-1.5 text-gray-500 hover:text-rose-400 rounded-md"
+                  className="p-1.5 text-zinc-500 hover:text-rose-400 rounded hover:bg-[#191B22]"
+                  aria-label="Delete task"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>

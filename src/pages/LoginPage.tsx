@@ -17,10 +17,10 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       await login(email, password);
-      toast.success('Welcome back to DevBoard');
+      toast.success('Signed in');
       navigate('/');
     } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Invalid credentials');
+      toast.error(err.response?.data?.message || 'Invalid email or password');
     } finally {
       setSubmitting(false);
     }
@@ -32,62 +32,62 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0E14] flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-[#151A26] border border-[#1E2536] rounded-2xl p-8 shadow-2xl">
+    <div className="min-h-screen bg-[#09090B] flex items-center justify-center p-4">
+      <div className="w-full max-w-sm bg-[#13141A] border border-[#22242D] rounded-lg p-6">
         <div className="mb-6">
-          <DevBoardLogo size="lg" />
+          <DevBoardLogo size="md" />
         </div>
 
-        <h1 className="text-2xl font-semibold text-white">Sign in to your workspace</h1>
-        <p className="text-sm text-gray-400 mt-1">Manage projects, Kanban tasks, and GitHub repos.</p>
+        <h1 className="text-lg font-semibold text-zinc-100">Sign in to DevBoard</h1>
+        <p className="text-xs text-zinc-400 mt-1">Enter your workspace credentials to continue.</p>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
           <div>
-            <label className="block text-xs font-medium text-gray-300 mb-1.5">Email</label>
+            <label className="block text-xs font-medium text-zinc-300 mb-1">Email</label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="john@devboard.dev"
-              className="w-full bg-[#0B0E14] border border-[#1E2536] rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#4F46E5]"
+              className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-blue-500"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-gray-300 mb-1.5">Password</label>
+            <label className="block text-xs font-medium text-zinc-300 mb-1">Password</label>
             <input
               type="password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full bg-[#0B0E14] border border-[#1E2536] rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#4F46E5]"
+              className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-blue-500"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-60 text-white font-medium py-2.5 rounded-lg text-sm transition-colors flex items-center justify-center gap-2"
+            className="btn-press w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white font-medium py-2 rounded-md text-[13px] flex items-center justify-center gap-2"
           >
-            {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-            Sign In
+            {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+            Sign in
           </button>
         </form>
 
         <button
           type="button"
           onClick={fillDemo}
-          className="mt-3 w-full bg-[#1E2536] hover:bg-[#273047] text-gray-200 font-medium py-2 rounded-lg text-xs transition-colors"
+          className="btn-press mt-2.5 w-full bg-[#191B22] hover:bg-[#22242D] border border-[#22242D] text-zinc-300 font-medium py-2 rounded-md text-xs"
         >
-          Fill Demo Credentials (john@devboard.dev)
+          Use demo account (john@devboard.dev)
         </button>
 
-        <p className="text-center text-xs text-gray-400 mt-6">
-          Don't have an account?{' '}
-          <Link to="/register" className="text-indigo-400 hover:text-indigo-300 font-medium">
-            Create one
+        <p className="text-center text-xs text-zinc-500 mt-5">
+          No account yet?{' '}
+          <Link to="/register" className="text-blue-400 hover:text-blue-300 font-medium">
+            Create account
           </Link>
         </p>
       </div>

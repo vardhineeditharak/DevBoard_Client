@@ -23,51 +23,53 @@ export function SettingsPage() {
       await api.patch('/auth/me', { name, roleTitle });
       await refreshUser();
       toast.success('Profile updated');
-    } catch {
-      toast.error('Failed to update profile');
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Failed to update profile');
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="space-y-6 max-w-2xl mx-auto">
+    <div className="space-y-5 max-w-2xl mx-auto">
       <div>
-        <h1 className="text-2xl font-bold text-white">Settings</h1>
-        <p className="text-sm text-gray-400 mt-0.5">Manage your developer profile and preferences.</p>
+        <h1 className="text-xl font-semibold text-zinc-100 tracking-tight">Settings</h1>
+        <p className="text-[13px] text-zinc-400 mt-0.5">Update your developer profile details.</p>
       </div>
 
-      <form onSubmit={handleSave} className="bg-[#151A26] border border-[#1E2536] rounded-xl p-6 space-y-4">
+      <form onSubmit={handleSave} className="bg-[#13141A] border border-[#22242D] rounded-lg p-5 space-y-4">
         <div>
-          <label className="block text-xs font-medium text-gray-300 mb-1.5">Full Name</label>
+          <label className="block text-xs font-medium text-zinc-300 mb-1">Full name</label>
           <input
+            required
+            minLength={2}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full bg-[#0B0E14] border border-[#1E2536] rounded-lg px-3.5 py-2 text-sm text-white"
+            className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100 focus:outline-none focus:border-blue-500"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-gray-300 mb-1.5">Email</label>
+          <label className="block text-xs font-medium text-zinc-300 mb-1">Email</label>
           <input
             disabled
             value={user?.email || ''}
-            className="w-full bg-[#0B0E14]/50 border border-[#1E2536] rounded-lg px-3.5 py-2 text-sm text-gray-500"
+            className="w-full bg-[#0E0F13] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-500"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-gray-300 mb-1.5">Role Title</label>
+          <label className="block text-xs font-medium text-zinc-300 mb-1">Role</label>
           <input
             value={roleTitle}
             onChange={(e) => setRoleTitle(e.target.value)}
-            className="w-full bg-[#0B0E14] border border-[#1E2536] rounded-lg px-3.5 py-2 text-sm text-white"
+            className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100 focus:outline-none focus:border-blue-500"
           />
         </div>
         <button
           type="submit"
           disabled={saving}
-          className="px-4 py-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white text-sm font-medium rounded-lg"
+          className="btn-press px-4 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-md"
         >
-          {saving ? 'Saving...' : 'Save Changes'}
+          {saving ? 'Saving...' : 'Save changes'}
         </button>
       </form>
     </div>

@@ -28,7 +28,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0B0E14] flex items-center justify-center text-gray-400 text-sm">
+      <div className="min-h-screen bg-[#09090B] flex items-center justify-center text-zinc-400 text-xs">
         Loading DevBoard...
       </div>
     );
