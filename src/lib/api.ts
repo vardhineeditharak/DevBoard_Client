@@ -1,5 +1,11 @@
 import axios from 'axios';
 
+let inMemoryToken: string | null = null;
+
+export function setAccessToken(token: string | null) {
+  inMemoryToken = token;
+}
+
 function resolveApiUrl(): string {
   const configured = import.meta.env.VITE_API_URL?.trim();
 
@@ -25,10 +31,18 @@ export const api = axios.create({
   },
 });
 
+api.interceptors.request.use((config) => {
+  if (inMemoryToken) {
+    config.headers.Authorization = `Bearer ${inMemoryToken}`;
+  }
+  return config;
+});
+
 api.interceptors.response.use(
   (res) => res,
   (err) => {
     if (err.response?.status === 401) {
+      inMemoryToken = null;
       if (window.location.pathname !== '/login' && window.location.pathname !== '/register') {
         window.location.href = '/login';
       }

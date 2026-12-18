@@ -7,11 +7,14 @@ import { DevBoardLogo } from '../components/DevBoardLogo';
 import { getSafeErrorMessage } from '../lib/errors';
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, demoLogin } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
+
+  const demoEnabled = import.meta.env.VITE_ENABLE_DEMO !== 'false';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,9 +30,17 @@ export function LoginPage() {
     }
   };
 
-  const fillDemo = () => {
-    setEmail('john@devboard.dev');
-    setPassword('password123');
+  const handleDemoLogin = async () => {
+    setDemoLoading(true);
+    try {
+      await demoLogin();
+      toast.success('Signed in to demo workspace');
+      navigate('/');
+    } catch (err) {
+      toast.error(getSafeErrorMessage(err, 'Demo login unavailable'));
+    } finally {
+      setDemoLoading(false);
+    }
   };
 
   return (
@@ -69,7 +80,7 @@ export function LoginPage() {
 
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || demoLoading}
             className="btn-press w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white font-medium py-2 rounded-md text-[13px] flex items-center justify-center gap-2"
           >
             {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
@@ -77,13 +88,15 @@ export function LoginPage() {
           </button>
         </form>
 
-        {import.meta.env.DEV && (
+        {demoEnabled && (
           <button
             type="button"
-            onClick={fillDemo}
-            className="btn-press mt-2.5 w-full bg-[#191B22] hover:bg-[#22242D] border border-[#22242D] text-zinc-300 font-medium py-2 rounded-md text-xs"
+            disabled={submitting || demoLoading}
+            onClick={handleDemoLogin}
+            className="btn-press mt-2.5 w-full bg-[#191B22] hover:bg-[#22242D] disabled:opacity-60 border border-[#22242D] text-zinc-300 font-medium py-2 rounded-md text-xs flex items-center justify-center gap-2"
           >
-            Use local demo account
+            {demoLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+            Try demo workspace
           </button>
         )}
 
