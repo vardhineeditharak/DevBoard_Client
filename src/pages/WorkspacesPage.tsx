@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Users, Plus, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../lib/api';
+import { UserAvatar } from '../components/UserAvatar';
 import type { Workspace } from '../types';
 
 export function WorkspacesPage() {
@@ -132,8 +133,9 @@ export function WorkspacesPage() {
               {ws.members.map((m, idx) => (
                 <span
                   key={idx}
-                  className="px-2 py-0.5 bg-[#0E0F13] border border-[#22242D] rounded text-[11px] text-zinc-300"
+                  className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#0E0F13] border border-[#22242D] rounded text-[11px] text-zinc-300"
                 >
+                  <UserAvatar user={typeof m.user === 'object' ? m.user : null} size={18} />
                   {typeof m.user === 'object' ? m.user.name : 'Member'} · <span className="text-zinc-500">{m.role}</span>
                 </span>
               ))}
