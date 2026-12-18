@@ -31,6 +31,7 @@ import { toast } from 'sonner';
 import { api } from '../lib/api';
 import { safeExternalUrl } from '../lib/url';
 import { getSafeErrorMessage } from '../lib/errors';
+import { useWorkspace } from '../context/WorkspaceContext';
 import { UserAvatar } from '../components/UserAvatar';
 import type { Task, User } from '../types';
 
@@ -145,6 +146,7 @@ function KanbanColumn({
 export function ProjectDetailsPage() {
   const { id } = useParams();
   const queryClient = useQueryClient();
+  const { activeWorkspaceId, setActiveWorkspaceId } = useWorkspace();
 
   const [view, setView] = useState<'board' | 'list' | 'github'>('board');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
@@ -184,6 +186,12 @@ export function ProjectDetailsPage() {
       return data.data;
     },
   });
+
+  useEffect(() => {
+    if (project?.workspaceId && project.workspaceId !== activeWorkspaceId) {
+      setActiveWorkspaceId(project.workspaceId);
+    }
+  }, [project?.workspaceId, activeWorkspaceId, setActiveWorkspaceId]);
 
   const { data: taskDetails } = useQuery({
     queryKey: ['task', selectedTask?._id],

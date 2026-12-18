@@ -17,13 +17,14 @@ export function MyTasksPage() {
 
   const { data: tasks = [], isLoading } = useQuery<Task[]>({
     queryKey: ['tasks', status, priority, onlyMine, activeWorkspaceId],
+    enabled: Boolean(activeWorkspaceId),
     queryFn: async () => {
       const { data } = await api.get('/tasks', {
         params: {
           status,
           priority,
           assigneeId: onlyMine ? 'me' : undefined,
-          workspaceId: activeWorkspaceId || undefined,
+          workspaceId: activeWorkspaceId,
         },
       });
       return data.data;

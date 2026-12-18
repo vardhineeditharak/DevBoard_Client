@@ -61,9 +61,10 @@ export function GitHubPage() {
 
   const { data: repos = [] } = useQuery<GitHubRepository[]>({
     queryKey: ['github-repos', activeWorkspaceId],
+    enabled: Boolean(activeWorkspaceId),
     queryFn: async () => {
       const { data } = await api.get('/github/repositories', {
-        params: { workspaceId: activeWorkspaceId || undefined },
+        params: { workspaceId: activeWorkspaceId },
       });
       return data.data;
     },

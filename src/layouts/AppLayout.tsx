@@ -50,11 +50,23 @@ export function AppLayout() {
     },
   });
 
+  useEffect(() => {
+    if (workspaces.length > 0) {
+      const exists = workspaces.some((w) => w._id === activeWorkspaceId);
+      if (!activeWorkspaceId || !exists) {
+        setActiveWorkspaceId(workspaces[0]._id);
+      }
+    } else if (activeWorkspaceId) {
+      setActiveWorkspaceId('');
+    }
+  }, [workspaces, activeWorkspaceId, setActiveWorkspaceId]);
+
   const { data: statsData } = useQuery({
     queryKey: ['dashboard-stats', '7D', activeWorkspaceId],
+    enabled: Boolean(activeWorkspaceId),
     queryFn: async () => {
       const { data } = await api.get('/dashboard/stats', {
-        params: { range: '7D', workspaceId: activeWorkspaceId || undefined },
+        params: { range: '7D', workspaceId: activeWorkspaceId },
       });
       return data.data;
     },
@@ -125,14 +137,18 @@ export function AppLayout() {
               id="ws-switcher"
               value={activeWorkspaceId}
               onChange={(e) => setActiveWorkspaceId(e.target.value)}
+              disabled={workspaces.length === 0}
               className="w-full bg-[#13141A] border border-[#22242D] hover:border-[#323544] rounded-md px-2.5 py-1.5 text-xs font-medium text-zinc-200 focus:outline-none focus:border-blue-500"
             >
-              <option value="">All workspaces</option>
-              {workspaces.map((ws) => (
-                <option key={ws._id} value={ws._id}>
-                  {ws.name}
-                </option>
-              ))}
+              {workspaces.length === 0 ? (
+                <option value="">No workspaces</option>
+              ) : (
+                workspaces.map((ws) => (
+                  <option key={ws._id} value={ws._id}>
+                    {ws.name}
+                  </option>
+                ))
+              )}
             </select>
           </div>
 

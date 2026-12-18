@@ -41,12 +41,13 @@ export function ProjectsPage() {
 
   const { data: projects = [], isLoading } = useQuery<Project[]>({
     queryKey: ['projects', statusFilter, search, activeWorkspaceId],
+    enabled: Boolean(activeWorkspaceId),
     queryFn: async () => {
       const { data } = await api.get('/projects', {
         params: {
           status: statusFilter,
           search: search || undefined,
-          workspaceId: activeWorkspaceId || undefined,
+          workspaceId: activeWorkspaceId,
         },
       });
       return data.data;

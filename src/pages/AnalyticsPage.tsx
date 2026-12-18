@@ -10,9 +10,10 @@ export function AnalyticsPage() {
 
   const { data } = useQuery({
     queryKey: ['dashboard-stats', range, activeWorkspaceId],
+    enabled: Boolean(activeWorkspaceId),
     queryFn: async () => {
       const { data } = await api.get('/dashboard/stats', {
-        params: { range, workspaceId: activeWorkspaceId || undefined },
+        params: { range, workspaceId: activeWorkspaceId },
       });
       return data.data;
     },

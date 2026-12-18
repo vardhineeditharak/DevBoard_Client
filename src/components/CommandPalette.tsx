@@ -39,10 +39,10 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
   const { data: projects = [] } = useQuery<Project[]>({
     queryKey: ['projects', 'all', '', activeWorkspaceId],
-    enabled: open,
+    enabled: open && Boolean(activeWorkspaceId),
     queryFn: async () => {
       const { data } = await api.get('/projects', {
-        params: { workspaceId: activeWorkspaceId || undefined },
+        params: { workspaceId: activeWorkspaceId },
       });
       return data.data;
     },
@@ -50,10 +50,10 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
   const { data: tasks = [] } = useQuery<Task[]>({
     queryKey: ['tasks', 'all', activeWorkspaceId],
-    enabled: open,
+    enabled: open && Boolean(activeWorkspaceId),
     queryFn: async () => {
       const { data } = await api.get('/tasks', {
-        params: { workspaceId: activeWorkspaceId || undefined },
+        params: { workspaceId: activeWorkspaceId },
       });
       return data.data;
     },
