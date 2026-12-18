@@ -4,6 +4,7 @@ import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import { DevBoardLogo } from '../components/DevBoardLogo';
+import DotGrid from '../components/DotGrid';
 import { getSafeErrorMessage } from '../lib/errors';
 
 export function LoginPage() {
@@ -44,8 +45,31 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090B] flex items-center justify-center p-4">
-      <div className="w-full max-w-sm bg-[#13141A] border border-[#22242D] rounded-lg p-6">
+    <div className="relative min-h-screen bg-[#09090B] flex items-center justify-center p-4 overflow-hidden">
+      <div className="absolute inset-0" aria-hidden="true">
+        <DotGrid
+          baseColor="#272A35"
+          activeColor="#3B82F6"
+          shape="circle"
+          dotSize={4}
+          gap={20}
+          proximity={140}
+          strength={1}
+          bounce={0.6}
+          tension={0.4}
+          returnDuration={0.8}
+          shockRadius={320}
+          shockStrength={5}
+          swell={0.8}
+          stretch={0.5}
+          glow={0.5}
+          fade={0.35}
+          opacity={0.85}
+          intro={true}
+        />
+      </div>
+
+      <div className="relative z-10 w-full max-w-sm bg-[#13141A]/95 backdrop-blur-sm border border-[#22242D] rounded-lg p-6">
         <div className="mb-6">
           <DevBoardLogo size="md" />
         </div>
