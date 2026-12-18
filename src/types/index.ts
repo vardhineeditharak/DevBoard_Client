@@ -51,6 +51,12 @@ export interface Project {
   updatedAt: string;
 }
 
+export interface TaskSubtask {
+  _id?: string;
+  title: string;
+  completed: boolean;
+}
+
 export interface Task {
   _id: string;
   title: string;
@@ -62,8 +68,20 @@ export interface Task {
   priority: 'low' | 'medium' | 'high';
   dueDate?: string | null;
   order: number;
+  labels?: string[];
+  subtasks?: TaskSubtask[];
   githubIssueNumber?: number | null;
   githubIssueUrl?: string;
+  createdAt: string;
+}
+
+export interface NotificationItem {
+  _id: string;
+  type: 'task_assigned' | 'task_completed' | 'comment_added' | 'workspace_added' | 'role_updated';
+  message: string;
+  link: string;
+  read: boolean;
+  actorId?: { _id?: string; name: string; avatar?: string } | null;
   createdAt: string;
 }
 

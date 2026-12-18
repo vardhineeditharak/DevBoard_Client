@@ -19,6 +19,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { DevBoardLogo } from '../components/DevBoardLogo';
 import { CommandPalette } from '../components/CommandPalette';
+import { NotificationBell } from '../components/NotificationBell';
 import { UserAvatar } from '../components/UserAvatar';
 import type { Workspace } from '../types';
 
@@ -253,20 +254,23 @@ export function AppLayout() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setPaletteOpen(true)}
-            className="btn-press inline-flex items-center justify-between gap-4 px-3 py-1.5 bg-[#121216] hover:bg-[#18181D] border border-[#1F1F25] rounded-md text-[13px] text-zinc-500 hover:text-zinc-300 w-48 sm:w-72"
-            title="Search or jump (Ctrl+K)"
-          >
-            <span className="inline-flex items-center gap-2 truncate">
-              <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">Search or jump…</span>
-            </span>
-            <kbd className="hidden sm:inline-block text-[11px] font-mono text-zinc-500 border border-[#272730] rounded px-1.5 py-0.5">
-              Ctrl K
-            </kbd>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="btn-press inline-flex items-center justify-between gap-4 px-3 py-1.5 bg-[#121216] hover:bg-[#18181D] border border-[#1F1F25] rounded-md text-[13px] text-zinc-500 hover:text-zinc-300 w-40 sm:w-64 lg:w-72"
+              title="Search or jump (Ctrl+K)"
+            >
+              <span className="inline-flex items-center gap-2 truncate">
+                <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">Search or jump…</span>
+              </span>
+              <kbd className="hidden sm:inline-block text-[11px] font-mono text-zinc-500 border border-[#272730] rounded px-1.5 py-0.5">
+                Ctrl K
+              </kbd>
+            </button>
+            <NotificationBell />
+          </div>
         </header>
 
         <main id="main-content" className="flex-1 overflow-y-auto p-5 lg:p-8">
