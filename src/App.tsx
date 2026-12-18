@@ -30,7 +30,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#09090B] flex items-center justify-center text-zinc-400 text-xs">
-        Loading DevBoard...
+        Loading DevBoard…
       </div>
     );
   }

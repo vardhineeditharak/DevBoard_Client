@@ -237,8 +237,8 @@ export function GitHubPage() {
               disabled={extractMutation.isPending || !repoUrl.trim()}
               className="btn-press px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white text-xs font-medium rounded-md inline-flex items-center gap-1.5"
             >
-              <Sparkles className="w-3.5 h-3.5" />
-              {extractMutation.isPending ? 'Extracting...' : 'Extract PRs & Issues'}
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+              {extractMutation.isPending ? 'Extracting…' : 'Extract PRs & Issues'}
             </button>
             <button
               type="button"
@@ -246,8 +246,8 @@ export function GitHubPage() {
               onClick={() => repoUrl.trim() && importMutation.mutate(repoUrl.trim())}
               className="btn-press px-3 py-1.5 bg-[#191B22] hover:bg-[#22242D] disabled:opacity-60 border border-[#22242D] text-zinc-200 text-xs font-medium rounded-md inline-flex items-center gap-1.5"
             >
-              <FolderPlus className="w-3.5 h-3.5" />
-              {importMutation.isPending ? 'Saving...' : 'Import'}
+              <FolderPlus className="w-3.5 h-3.5" aria-hidden="true" />
+              {importMutation.isPending ? 'Saving…' : 'Import'}
             </button>
           </div>
         </form>
@@ -435,8 +435,9 @@ export function GitHubPage() {
                   <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                     <input
                       value={itemSearch}
+                      aria-label="Filter issues or pull requests"
                       onChange={(e) => setItemSearch(e.target.value)}
-                      placeholder="Filter # or title..."
+                      placeholder="Filter # or title…"
                       className="bg-[#09090B] border border-[#22242D] rounded-md px-2.5 py-1 text-xs text-zinc-200 placeholder-zinc-600 flex-1 sm:flex-none sm:w-40 focus:outline-none focus:border-blue-500"
                     />
                     <div className="flex gap-0.5 bg-[#0E0F13] p-0.5 rounded-md border border-[#22242D]">
@@ -460,7 +461,7 @@ export function GitHubPage() {
               <div className="divide-y divide-[#22242D] border border-[#22242D] rounded-md bg-[#0E0F13] max-h-[440px] overflow-y-auto">
                 {activeTab === 'pulls' &&
                   (loadingPulls && selectedRepo ? (
-                    <p className="p-4 text-xs text-zinc-500">Fetching pull requests...</p>
+                    <p className="p-4 text-xs text-zinc-500">Fetching pull requests…</p>
                   ) : filteredPulls.length === 0 ? (
                     <p className="p-4 text-xs text-zinc-500">No matching pull requests found.</p>
                   ) : (
@@ -504,7 +505,7 @@ export function GitHubPage() {
 
                 {activeTab === 'issues' &&
                   (loadingIssues && selectedRepo ? (
-                    <p className="p-4 text-xs text-zinc-500">Fetching issues...</p>
+                    <p className="p-4 text-xs text-zinc-500">Fetching issues…</p>
                   ) : filteredIssues.length === 0 ? (
                     <p className="p-4 text-xs text-zinc-500">No matching issues found.</p>
                   ) : (
@@ -557,7 +558,7 @@ export function GitHubPage() {
 
                 {activeTab === 'commits' &&
                   (loadingCommits && selectedRepo ? (
-                    <p className="p-4 text-xs text-zinc-500">Fetching commits...</p>
+                    <p className="p-4 text-xs text-zinc-500">Fetching commits…</p>
                   ) : rawCommits.length === 0 ? (
                     <p className="p-4 text-xs text-zinc-500">No commits found.</p>
                   ) : (

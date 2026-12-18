@@ -103,6 +103,12 @@ export function AppLayout() {
 
   return (
     <div className="flex h-screen bg-[#09090B] text-zinc-100 overflow-hidden">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-3 focus:py-1.5 focus:bg-blue-600 focus:text-white focus:text-xs focus:font-medium focus:rounded-md"
+      >
+        Skip to main content
+      </a>
       {mobileOpen && (
         <div
           className="fixed inset-0 z-30 bg-black/70 lg:hidden"
@@ -229,14 +235,16 @@ export function AppLayout() {
             >
               <Menu className="w-4 h-4" />
             </button>
-            <form onSubmit={handleSearch} className="relative flex-1">
-              <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <form onSubmit={handleSearch} className="relative flex-1 min-w-0">
+              <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
               <input
                 ref={searchInputRef}
                 type="text"
+                aria-label="Search projects"
+                autoComplete="off"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search projects..."
+                placeholder="Search projects…"
                 className="w-full bg-[#13141A] border border-[#22242D] rounded-md pl-8 pr-8 py-1.5 text-[13px] text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-blue-500/70 transition-colors"
               />
               <kbd className="hidden sm:inline-block absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono text-zinc-500 border border-[#272A35] rounded px-1">
@@ -260,7 +268,7 @@ export function AppLayout() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 lg:p-6">
+        <main id="main-content" className="flex-1 overflow-y-auto p-4 lg:p-6">
           <Outlet />
         </main>
       </div>

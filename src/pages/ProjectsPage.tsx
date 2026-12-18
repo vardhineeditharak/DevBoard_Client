@@ -102,9 +102,10 @@ export function ProjectsPage() {
       <div className="flex flex-wrap items-center gap-3">
         <input
           type="text"
+          aria-label="Filter projects"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Filter by name or description..."
+          placeholder="Filter by name or description…"
           className="bg-[#13141A] border border-[#22242D] rounded-md px-3 py-1.5 text-[13px] text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-blue-500 w-full sm:w-64"
         />
         <div className="flex items-center gap-0.5 bg-[#13141A] p-0.5 rounded-md border border-[#22242D] overflow-x-auto max-w-full">
@@ -204,10 +205,10 @@ export function ProjectsPage() {
 
       {showModal && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-[#13141A] border border-[#22242D] rounded-lg p-5">
+          <div className="w-full max-w-md bg-[#13141A] border border-[#22242D] rounded-lg p-5 overscroll-contain">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-semibold text-zinc-100">New project</h2>
-              <button onClick={() => setShowModal(false)} className="text-zinc-500 hover:text-zinc-200">
+              <button onClick={() => setShowModal(false)} aria-label="Close modal" className="text-zinc-500 hover:text-zinc-200">
                 <X className="w-4 h-4" />
               </button>
             </div>

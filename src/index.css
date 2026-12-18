@@ -16,6 +16,10 @@
     border-color: var(--border-subtle);
   }
 
+  html {
+    color-scheme: dark;
+  }
+
   body {
     background-color: var(--bg-canvas);
     color: #f4f4f5;
@@ -23,7 +27,33 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
     margin: 0;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  select,
+  option {
+    background-color: #09090b;
+    color: #f4f4f5;
+  }
+
+  :where(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid rgba(59, 130, 246, 0.85);
+    outline-offset: 2px;
   }
 }
 

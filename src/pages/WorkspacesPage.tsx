@@ -369,7 +369,7 @@ export function WorkspacesPage() {
                 <h2 className="text-base font-semibold text-zinc-100">Add member to {memberModalWs.name}</h2>
                 <p className="text-xs text-zinc-500 mt-0.5">Role applies only to this workspace.</p>
               </div>
-              <button onClick={() => setMemberModalWs(null)} className="text-zinc-500 hover:text-zinc-200">
+              <button onClick={() => setMemberModalWs(null)} aria-label="Close modal" className="text-zinc-500 hover:text-zinc-200">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -441,7 +441,7 @@ export function WorkspacesPage() {
                     disabled={addMemberMutation.isPending}
                     className="btn-press px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-md"
                   >
-                    {addMemberMutation.isPending ? 'Inviting...' : 'Invite member'}
+                    {addMemberMutation.isPending ? 'Inviting…' : 'Invite member'}
                   </button>
                 </div>
               </form>
@@ -527,7 +527,7 @@ export function WorkspacesPage() {
                     disabled={createMemberMutation.isPending}
                     className="btn-press px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-md"
                   >
-                    {createMemberMutation.isPending ? 'Creating...' : 'Create & assign role'}
+                    {createMemberMutation.isPending ? 'Creating…' : 'Create & assign role'}
                   </button>
                 </div>
               </form>
@@ -550,7 +550,7 @@ export function WorkspacesPage() {
                   <p className="text-[11px] text-zinc-500">Step {deleteStep} of 2</p>
                 </div>
               </div>
-              <button onClick={() => setDeleteTarget(null)} className="text-zinc-500 hover:text-zinc-200">
+              <button onClick={() => setDeleteTarget(null)} aria-label="Close modal" className="text-zinc-500 hover:text-zinc-200">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -621,7 +621,7 @@ export function WorkspacesPage() {
                       disabled={deleteConfirmText !== deleteTarget.name || deleteWorkspaceMutation.isPending}
                       className="btn-press px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white text-xs font-medium rounded-md"
                     >
-                      {deleteWorkspaceMutation.isPending ? 'Deleting...' : 'Permanently delete'}
+                      {deleteWorkspaceMutation.isPending ? 'Deleting…' : 'Permanently delete'}
                     </button>
                   </div>
                 </div>
@@ -645,7 +645,7 @@ export function WorkspacesPage() {
                   <p className="text-[11px] text-zinc-500">Step {removeStep} of 2</p>
                 </div>
               </div>
-              <button onClick={() => setRemoveTarget(null)} className="text-zinc-500 hover:text-zinc-200">
+              <button onClick={() => setRemoveTarget(null)} aria-label="Close modal" className="text-zinc-500 hover:text-zinc-200">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -719,7 +719,7 @@ export function WorkspacesPage() {
                       disabled={removeConfirmText !== removeTarget.confirmMatch || removeMemberMutation.isPending}
                       className="btn-press px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white text-xs font-medium rounded-md"
                     >
-                      {removeMemberMutation.isPending ? 'Removing...' : 'Remove member'}
+                      {removeMemberMutation.isPending ? 'Removing…' : 'Remove member'}
                     </button>
                   </div>
                 </div>

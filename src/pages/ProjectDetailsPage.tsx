@@ -557,7 +557,7 @@ export function ProjectDetailsPage() {
           <div className="divide-y divide-[#22242D] border border-[#22242D] rounded-md bg-[#0E0F13] max-h-[420px] overflow-y-auto">
             {ghTab === 'issues' &&
               (loadingIssues ? (
-                <p className="p-4 text-xs text-zinc-500">Fetching issues...</p>
+                <p className="p-4 text-xs text-zinc-500">Fetching issues…</p>
               ) : (
                 ghIssues.map((issue: any) => {
                   const alreadyLinked = linkedIssueNumbers.has(issue.number);
@@ -602,7 +602,7 @@ export function ProjectDetailsPage() {
 
             {ghTab === 'pulls' &&
               (loadingPulls ? (
-                <p className="p-4 text-xs text-zinc-500">Fetching pull requests...</p>
+                <p className="p-4 text-xs text-zinc-500">Fetching pull requests…</p>
               ) : (
                 ghPulls.map((pr: any) => {
                   const prHref = safeExternalUrl(pr.url);
@@ -634,7 +634,7 @@ export function ProjectDetailsPage() {
 
             {ghTab === 'commits' &&
               (loadingCommits ? (
-                <p className="p-4 text-xs text-zinc-500">Fetching commits...</p>
+                <p className="p-4 text-xs text-zinc-500">Fetching commits…</p>
               ) : (
                 ghCommits.map((c: any) => {
                   const commitHref = safeExternalUrl(c.url);
@@ -673,7 +673,7 @@ export function ProjectDetailsPage() {
           <div className="w-full max-w-md bg-[#13141A] border border-[#22242D] rounded-lg p-5">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-semibold text-zinc-100">New task</h2>
-              <button onClick={() => setShowNewTask(false)} className="text-zinc-500 hover:text-zinc-200">
+              <button onClick={() => setShowNewTask(false)} aria-label="Close modal" className="text-zinc-500 hover:text-zinc-200">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -786,7 +786,7 @@ export function ProjectDetailsPage() {
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
-                <button onClick={() => setSelectedTask(null)} className="p-1.5 text-zinc-500 hover:text-zinc-200">
+                <button onClick={() => setSelectedTask(null)} aria-label="Close modal" className="p-1.5 text-zinc-500 hover:text-zinc-200">
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -889,7 +889,7 @@ export function ProjectDetailsPage() {
                 <input
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
-                  placeholder="Write a comment..."
+                  placeholder="Write a comment…"
                   className="flex-1 bg-[#09090B] border border-[#22242D] rounded-md px-3 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-blue-500"
                 />
                 <button

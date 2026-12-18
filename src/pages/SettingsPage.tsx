@@ -263,7 +263,7 @@ export function SettingsPage() {
                   disabled={savingProfile || !isProfileDirty}
                   className="btn-press px-4 py-1.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white text-xs font-medium rounded-md"
                 >
-                  {savingProfile ? 'Saving...' : 'Save profile'}
+                  {savingProfile ? 'Saving…' : 'Save profile'}
                 </button>
               </div>
             </form>
@@ -295,6 +295,7 @@ export function SettingsPage() {
                       />
                       <button
                         type="button"
+                        aria-label={showPasswords ? 'Hide passwords' : 'Show passwords'}
                         onClick={() => setShowPasswords((v) => !v)}
                         className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
                       >
@@ -355,7 +356,7 @@ export function SettingsPage() {
                     disabled={savingPassword || (confirmNewPassword.length > 0 && !passwordStrength.match)}
                     className="btn-press px-4 py-1.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white text-xs font-medium rounded-md"
                   >
-                    {savingPassword ? 'Updating...' : 'Update password'}
+                    {savingPassword ? 'Updating…' : 'Update password'}
                   </button>
                 </div>
               </form>
@@ -461,18 +462,18 @@ export function SettingsPage() {
       {/* 2-Step Account Deletion Modal */}
       {deleteOpen && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-[#13141A] border border-rose-500/30 rounded-lg p-5">
+          <div className="w-full max-w-md bg-[#13141A] border border-rose-500/30 rounded-lg p-5 overscroll-contain">
             <div className="flex items-start justify-between gap-3 mb-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-md bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400">
-                  <AlertTriangle className="w-4 h-4" />
+                  <AlertTriangle className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div>
                   <h2 className="text-base font-semibold text-zinc-100">Delete account</h2>
                   <p className="text-[11px] text-zinc-500">Step {deleteStep} of 2</p>
                 </div>
               </div>
-              <button onClick={() => setDeleteOpen(false)} className="text-zinc-500 hover:text-zinc-200">
+              <button onClick={() => setDeleteOpen(false)} aria-label="Close modal" className="text-zinc-500 hover:text-zinc-200">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -546,7 +547,7 @@ export function SettingsPage() {
                       disabled={deleteWord !== 'DELETE' || !deletePassword || deletingAccount}
                       className="btn-press px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white text-xs font-medium rounded-md"
                     >
-                      {deletingAccount ? 'Deleting...' : 'Permanently delete'}
+                      {deletingAccount ? 'Deleting…' : 'Permanently delete'}
                     </button>
                   </div>
                 </div>

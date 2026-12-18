@@ -78,6 +78,8 @@ export function RegisterPage() {
               <label className="block text-xs font-medium text-zinc-300 mb-1">Full name</label>
               <input
                 type="text"
+                name="name"
+                autoComplete="name"
                 required
                 minLength={2}
                 value={name}
@@ -107,6 +109,9 @@ export function RegisterPage() {
             <label className="block text-xs font-medium text-zinc-300 mb-1">Work email</label>
             <input
               type="email"
+              name="email"
+              autoComplete="email"
+              spellCheck={false}
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -135,6 +140,8 @@ export function RegisterPage() {
             <div className="relative">
               <input
                 type={showPassword ? 'text' : 'password'}
+                name="password"
+                autoComplete="new-password"
                 required
                 minLength={8}
                 value={password}
@@ -189,6 +196,8 @@ export function RegisterPage() {
             <label className="block text-xs font-medium text-zinc-300 mb-1">Confirm password</label>
             <input
               type={showPassword ? 'text' : 'password'}
+              name="confirmPassword"
+              autoComplete="new-password"
               required
               minLength={8}
               value={confirmPassword}

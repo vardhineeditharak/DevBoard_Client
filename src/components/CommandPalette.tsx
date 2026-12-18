@@ -138,17 +138,18 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   return (
     <div className="fixed inset-0 z-50 bg-black/75 flex items-start justify-center pt-[15vh] p-4" onClick={onClose}>
       <div
-        className="w-full max-w-lg bg-[#13141A] border border-[#2A2D39] rounded-lg shadow-2xl overflow-hidden"
+        className="w-full max-w-lg bg-[#13141A] border border-[#2A2D39] rounded-lg shadow-2xl overflow-hidden overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2.5 px-3.5 py-2.5 border-b border-[#22242D]">
-          <Search className="w-4 h-4 text-zinc-500 shrink-0" />
+          <Search className="w-4 h-4 text-zinc-500 shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
+            aria-label="Quick jump search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to project, task, or view..."
+            placeholder="Jump to project, task, or view…"
             className="flex-1 bg-transparent text-[13px] text-zinc-100 placeholder-zinc-500 focus:outline-none"
           />
           <kbd className="text-[10px] font-mono text-zinc-500 border border-[#272A35] rounded px-1.5 py-0.5">

@@ -82,6 +82,9 @@ export function LoginPage() {
             <label className="block text-xs font-medium text-zinc-300 mb-1">Email</label>
             <input
               type="email"
+              name="email"
+              autoComplete="email"
+              spellCheck={false}
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -94,6 +97,8 @@ export function LoginPage() {
             <label className="block text-xs font-medium text-zinc-300 mb-1">Password</label>
             <input
               type="password"
+              name="password"
+              autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
