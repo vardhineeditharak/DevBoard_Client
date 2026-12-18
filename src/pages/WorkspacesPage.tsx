@@ -6,7 +6,16 @@ import { api } from '../lib/api';
 import { getSafeErrorMessage } from '../lib/errors';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { UserAvatar } from '../components/UserAvatar';
-import type { Workspace } from '../types';
+import type { Workspace, WorkspaceRole } from '../types';
+
+type AssignableRole = 'admin' | 'maintainer' | 'developer' | 'viewer';
+
+const ROLE_OPTIONS: Array<{ value: AssignableRole; label: string; summary: string }> = [
+  { value: 'admin', label: 'Admin', summary: 'Manage projects, members & roles' },
+  { value: 'maintainer', label: 'Maintainer', summary: 'Manage projects, tasks & GitHub sync' },
+  { value: 'developer', label: 'Developer', summary: 'Create, edit & move tasks' },
+  { value: 'viewer', label: 'Viewer', summary: 'Read-only access' },
+];
 
 export function WorkspacesPage() {
   const queryClient = useQueryClient();
@@ -19,7 +28,7 @@ export function WorkspacesPage() {
   const [memberModalWs, setMemberModalWs] = useState<Workspace | null>(null);
   const [memberMode, setMemberMode] = useState<'invite' | 'create'>('invite');
   const [memberEmail, setMemberEmail] = useState('');
-  const [memberRole, setMemberRole] = useState<'admin' | 'member'>('member');
+  const [memberRole, setMemberRole] = useState<AssignableRole>('developer');
   const [newUserName, setNewUserName] = useState('');
   const [newUserRoleTitle, setNewUserRoleTitle] = useState('Developer');
   const [newUserPassword, setNewUserPassword] = useState('');
@@ -81,7 +90,7 @@ export function WorkspacesPage() {
     onSuccess: () => {
       toast.success(`Invited ${memberEmail} as ${memberRole}`);
       setMemberEmail('');
-      setMemberRole('member');
+      setMemberRole('developer');
       setMemberModalWs(null);
       queryClient.invalidateQueries({ queryKey: ['workspaces'] });
     },
@@ -103,7 +112,7 @@ export function WorkspacesPage() {
       setMemberEmail('');
       setNewUserPassword('');
       setNewUserRoleTitle('Developer');
-      setMemberRole('member');
+      setMemberRole('developer');
       setMemberModalWs(null);
       queryClient.invalidateQueries({ queryKey: ['workspaces'] });
     },
@@ -111,7 +120,7 @@ export function WorkspacesPage() {
   });
 
   const updateRoleMutation = useMutation({
-    mutationFn: ({ wsId, memberId, role }: { wsId: string; memberId: string; role: 'admin' | 'member' }) =>
+    mutationFn: ({ wsId, memberId, role }: { wsId: string; memberId: string; role: AssignableRole }) =>
       api.patch(`/workspaces/${wsId}/members/${memberId}`, { role }),
     onSuccess: () => {
       toast.success('Workspace role updated');
@@ -152,9 +161,11 @@ export function WorkspacesPage() {
     onError: (err) => toast.error(getSafeErrorMessage(err, 'Failed to delete workspace')),
   });
 
-  const roleBadge = (role: string) => {
+  const roleBadge = (role: WorkspaceRole | string) => {
     if (role === 'owner') return 'bg-blue-500/10 text-blue-400 border-blue-500/25';
     if (role === 'admin') return 'bg-amber-500/10 text-amber-400 border-amber-500/25';
+    if (role === 'maintainer') return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25';
+    if (role === 'developer' || role === 'member') return 'bg-sky-500/10 text-sky-400 border-sky-500/25';
     return 'bg-zinc-500/10 text-zinc-400 border-zinc-600/30';
   };
 
@@ -238,7 +249,7 @@ export function WorkspacesPage() {
                       onClick={() => {
                         setMemberModalWs(ws);
                         setMemberMode('invite');
-                        setMemberRole('member');
+                        setMemberRole('developer');
                       }}
                       className="btn-press px-2.5 py-1 bg-[#191B22] hover:bg-[#22242D] border border-[#22242D] text-xs text-blue-400 rounded-md inline-flex items-center gap-1 font-medium"
                     >
@@ -301,19 +312,22 @@ export function WorkspacesPage() {
                           ) : (
                             <>
                               <select
-                                value={m.role}
+                                value={m.role === 'member' ? 'developer' : m.role}
                                 onChange={(e) =>
                                   updateRoleMutation.mutate({
                                     wsId: ws._id,
                                     memberId,
-                                    role: e.target.value as 'admin' | 'member',
+                                    role: e.target.value as AssignableRole,
                                   })
                                 }
                                 aria-label={`Role for ${memberUser?.name || 'member'}`}
                                 className="bg-[#09090B] border border-[#22242D] rounded px-2 py-0.5 text-[11px] text-zinc-200"
                               >
-                                <option value="admin">Admin</option>
-                                <option value="member">Member</option>
+                                {ROLE_OPTIONS.map((opt) => (
+                                  <option key={opt.value} value={opt.value}>
+                                    {opt.label}
+                                  </option>
+                                ))}
                               </select>
                               <button
                                 onClick={() => {
@@ -404,11 +418,14 @@ export function WorkspacesPage() {
                   <label className="block text-xs font-medium text-zinc-300 mb-1">Workspace role</label>
                   <select
                     value={memberRole}
-                    onChange={(e) => setMemberRole(e.target.value as 'admin' | 'member')}
+                    onChange={(e) => setMemberRole(e.target.value as AssignableRole)}
                     className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100"
                   >
-                    <option value="member">Member — Create & manage tasks</option>
-                    <option value="admin">Admin — Manage projects, members & roles</option>
+                    {ROLE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label} — {opt.summary}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
@@ -486,11 +503,14 @@ export function WorkspacesPage() {
                     <label className="block text-xs font-medium text-zinc-300 mb-1">Workspace role</label>
                     <select
                       value={memberRole}
-                      onChange={(e) => setMemberRole(e.target.value as 'admin' | 'member')}
+                      onChange={(e) => setMemberRole(e.target.value as AssignableRole)}
                       className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-2.5 py-2 text-[13px] text-zinc-100"
                     >
-                      <option value="member">Member</option>
-                      <option value="admin">Admin</option>
+                      {ROLE_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>

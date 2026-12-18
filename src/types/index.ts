@@ -6,13 +6,15 @@ export interface User {
   roleTitle?: string;
 }
 
+export type WorkspaceRole = 'owner' | 'admin' | 'maintainer' | 'developer' | 'member' | 'viewer';
+
 export interface Workspace {
   _id: string;
   name: string;
   description?: string;
   owner: User | string;
-  members: Array<{ user: User; role: 'owner' | 'admin' | 'member' }>;
-  myRole?: 'owner' | 'admin' | 'member';
+  members: Array<{ user: User; role: WorkspaceRole }>;
+  myRole?: WorkspaceRole;
   createdAt: string;
 }
 
