@@ -24,16 +24,28 @@ export function WorkspacesPage() {
   const [newUserRoleTitle, setNewUserRoleTitle] = useState('Developer');
   const [newUserPassword, setNewUserPassword] = useState('');
 
-  // 2-Step Delete Modal
+  // 2-Step Delete Workspace Modal
   const [deleteTarget, setDeleteTarget] = useState<Workspace | null>(null);
   const [deleteStep, setDeleteStep] = useState<1 | 2>(1);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
+
+  // 2-Step Remove Member Modal
+  const [removeTarget, setRemoveTarget] = useState<{
+    wsId: string;
+    wsName: string;
+    memberId: string;
+    memberName: string;
+    confirmMatch: string;
+  } | null>(null);
+  const [removeStep, setRemoveStep] = useState<1 | 2>(1);
+  const [removeConfirmText, setRemoveConfirmText] = useState('');
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMemberModalWs(null);
         setDeleteTarget(null);
+        setRemoveTarget(null);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -113,6 +125,9 @@ export function WorkspacesPage() {
       api.delete(`/workspaces/${wsId}/members/${memberId}`),
     onSuccess: () => {
       toast.success('Member removed from workspace');
+      setRemoveTarget(null);
+      setRemoveStep(1);
+      setRemoveConfirmText('');
       queryClient.invalidateQueries({ queryKey: ['workspaces'] });
     },
     onError: (err) => toast.error(getSafeErrorMessage(err, 'Failed to remove member')),
@@ -301,7 +316,17 @@ export function WorkspacesPage() {
                                 <option value="member">Member</option>
                               </select>
                               <button
-                                onClick={() => removeMemberMutation.mutate({ wsId: ws._id, memberId })}
+                                onClick={() => {
+                                  setRemoveTarget({
+                                    wsId: ws._id,
+                                    wsName: ws.name,
+                                    memberId,
+                                    memberName: memberUser?.name || 'Member',
+                                    confirmMatch: memberUser?.email || memberUser?.name || memberId,
+                                  });
+                                  setRemoveStep(1);
+                                  setRemoveConfirmText('');
+                                }}
                                 className="p-1 text-zinc-500 hover:text-rose-400 rounded hover:bg-[#191B22]"
                                 title="Remove member"
                                 aria-label={`Remove ${memberUser?.name || 'member'}`}
@@ -577,6 +602,104 @@ export function WorkspacesPage() {
                       className="btn-press px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white text-xs font-medium rounded-md"
                     >
                       {deleteWorkspaceMutation.isPending ? 'Deleting...' : 'Permanently delete'}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* 2-Step Member Removal Confirmation Modal */}
+      {removeTarget && (
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-[#13141A] border border-rose-500/30 rounded-lg p-5">
+            <div className="flex items-start justify-between gap-3 mb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-md bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400">
+                  <AlertTriangle className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="text-base font-semibold text-zinc-100">Remove member</h2>
+                  <p className="text-[11px] text-zinc-500">Step {removeStep} of 2</p>
+                </div>
+              </div>
+              <button onClick={() => setRemoveTarget(null)} className="text-zinc-500 hover:text-zinc-200">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {removeStep === 1 ? (
+              <div className="space-y-4">
+                <p className="text-xs text-zinc-300 leading-relaxed">
+                  You are about to remove <strong className="text-white">{removeTarget.memberName}</strong> from{' '}
+                  <strong className="text-white">{removeTarget.wsName}</strong>. They will immediately lose access to all
+                  projects, tasks, and synced repositories in this workspace.
+                </p>
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setRemoveTarget(null)}
+                    className="px-3 py-1.5 text-xs text-zinc-400 hover:text-zinc-200"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRemoveStep(2)}
+                    className="btn-press px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-medium rounded-md"
+                  >
+                    Continue
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (removeConfirmText === removeTarget.confirmMatch) {
+                    removeMemberMutation.mutate({
+                      wsId: removeTarget.wsId,
+                      memberId: removeTarget.memberId,
+                    });
+                  }
+                }}
+                className="space-y-3.5"
+              >
+                <p className="text-xs text-zinc-300">
+                  Type <span className="font-mono text-rose-300 select-all">{removeTarget.confirmMatch}</span> to
+                  confirm removal:
+                </p>
+                <input
+                  autoFocus
+                  value={removeConfirmText}
+                  onChange={(e) => setRemoveConfirmText(e.target.value)}
+                  placeholder={removeTarget.confirmMatch}
+                  className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100 focus:outline-none focus:border-rose-500"
+                />
+                <div className="flex justify-between items-center pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setRemoveStep(1)}
+                    className="text-xs text-zinc-400 hover:text-zinc-200"
+                  >
+                    Back
+                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setRemoveTarget(null)}
+                      className="px-3 py-1.5 text-xs text-zinc-400 hover:text-zinc-200"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={removeConfirmText !== removeTarget.confirmMatch || removeMemberMutation.isPending}
+                      className="btn-press px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white text-xs font-medium rounded-md"
+                    >
+                      {removeMemberMutation.isPending ? 'Removing...' : 'Remove member'}
                     </button>
                   </div>
                 </div>
