@@ -10,11 +10,11 @@ import {
   Settings,
   Search,
   Bell,
-  Code2,
   LogOut,
   Menu,
   X,
 } from 'lucide-react';
+import { DevBoardLogo } from '../components/DevBoardLogo';
 import { useAuth } from '../context/AuthContext';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
@@ -78,12 +78,7 @@ export function AppLayout() {
         <div>
           {/* Logo */}
           <div className="h-16 px-5 flex items-center justify-between border-b border-[#1E2536]/60">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#4F46E5] flex items-center justify-center shadow-lg shadow-indigo-500/20">
-                <Code2 className="w-4 h-4 text-white" />
-              </div>
-              <span className="text-lg font-semibold tracking-tight text-white">DevBoard</span>
-            </div>
+            <DevBoardLogo size="md" />
             <button
               className="lg:hidden text-gray-400 hover:text-white"
               onClick={() => setMobileOpen(false)}
@@ -128,8 +123,8 @@ export function AppLayout() {
         {/* Bottom Promo Card + User Profile */}
         <div className="p-3 space-y-3">
           <div className="rounded-xl bg-gradient-to-br from-[#161D31] via-[#131829] to-[#1D2242] border border-[#26304D] p-4 relative overflow-hidden">
-            <div className="w-8 h-8 rounded-lg bg-[#252E4A] flex items-center justify-center mb-3 text-indigo-400">
-              <Code2 className="w-4 h-4" />
+            <div className="mb-3">
+              <DevBoardLogo size="md" showText={false} />
             </div>
             <p className="text-sm font-semibold text-white">Build. Track. Ship.</p>
             <p className="text-xs text-gray-400 mt-1 leading-relaxed">

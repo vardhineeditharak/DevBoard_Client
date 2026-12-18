@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Code2, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
+import { DevBoardLogo } from '../components/DevBoardLogo';
 
 export function RegisterPage() {
   const { register } = useAuth();
@@ -29,11 +30,8 @@ export function RegisterPage() {
   return (
     <div className="min-h-screen bg-[#0B0E14] flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-[#151A26] border border-[#1E2536] rounded-2xl p-8 shadow-2xl">
-        <div className="flex items-center gap-2.5 mb-6">
-          <div className="w-9 h-9 rounded-lg bg-[#4F46E5] flex items-center justify-center">
-            <Code2 className="w-5 h-5 text-white" />
-          </div>
-          <span className="text-xl font-bold text-white">DevBoard</span>
+        <div className="mb-6">
+          <DevBoardLogo size="lg" />
         </div>
 
         <h1 className="text-2xl font-semibold text-white">Create your account</h1>
