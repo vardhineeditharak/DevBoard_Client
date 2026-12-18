@@ -159,11 +159,11 @@ export function DashboardPage() {
       </div>
 
       {/* Unified KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 bg-[#13141A] border border-[#22242D] rounded-lg divide-y sm:divide-y-0 sm:divide-x divide-[#22242D]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-px bg-[#22242D] border border-[#22242D] rounded-lg overflow-hidden">
         {statItems.map((item) => {
           const Icon = item.icon;
           return (
-            <div key={item.label} className="p-4 flex items-start justify-between gap-3">
+            <div key={item.label} className="bg-[#13141A] p-4 flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs text-zinc-400 font-medium">{item.label}</p>
                 <p className="text-2xl font-semibold text-zinc-100 tabular-nums mt-1 leading-none">

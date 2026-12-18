@@ -105,9 +105,9 @@ export function ProjectsPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Filter by name or description..."
-          className="bg-[#13141A] border border-[#22242D] rounded-md px-3 py-1.5 text-[13px] text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-blue-500 w-64"
+          className="bg-[#13141A] border border-[#22242D] rounded-md px-3 py-1.5 text-[13px] text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-blue-500 w-full sm:w-64"
         />
-        <div className="flex items-center gap-0.5 bg-[#13141A] p-0.5 rounded-md border border-[#22242D]">
+        <div className="flex items-center gap-0.5 bg-[#13141A] p-0.5 rounded-md border border-[#22242D] overflow-x-auto max-w-full">
           {['all', 'active', 'planning', 'completed'].map((s) => (
             <button
               key={s}
@@ -238,7 +238,7 @@ export function ProjectsPage() {
                   className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100 focus:outline-none focus:border-blue-500"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-zinc-300 mb-1">Workspace</label>
                   <select

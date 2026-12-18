@@ -287,7 +287,7 @@ export function WorkspacesPage() {
                     const memberUser = typeof m.user === 'object' ? m.user : null;
                     const memberId = (memberUser as any)?._id || memberUser?.id || '';
                     return (
-                      <div key={memberId || idx} className="px-3 py-2 flex items-center justify-between gap-2">
+                      <div key={memberId || idx} className="px-3 py-2 flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <UserAvatar user={memberUser} size={24} />
                           <div className="min-w-0">
@@ -453,7 +453,7 @@ export function WorkspacesPage() {
                 }}
                 className="space-y-3"
               >
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
                     <label className="block text-xs font-medium text-zinc-300 mb-1">Full name</label>
                     <input
@@ -486,7 +486,7 @@ export function WorkspacesPage() {
                     className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
                     <label className="block text-xs font-medium text-zinc-300 mb-1">Temporary password</label>
                     <input

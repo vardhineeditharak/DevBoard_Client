@@ -48,20 +48,20 @@ export function AnalyticsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 bg-[#13141A] border border-[#22242D] rounded-lg divide-y md:divide-y-0 md:divide-x divide-[#22242D]">
-        <div className="p-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-[#22242D] border border-[#22242D] rounded-lg overflow-hidden">
+        <div className="bg-[#13141A] p-4">
           <p className="text-xs text-zinc-400">Projects</p>
           <p className="text-2xl font-semibold text-zinc-100 tabular-nums mt-1">{stats.totalProjects}</p>
         </div>
-        <div className="p-4">
+        <div className="bg-[#13141A] p-4">
           <p className="text-xs text-zinc-400">Completed</p>
           <p className="text-2xl font-semibold text-emerald-400 tabular-nums mt-1">{stats.completedTasks}</p>
         </div>
-        <div className="p-4">
+        <div className="bg-[#13141A] p-4">
           <p className="text-xs text-zinc-400">Open tasks</p>
           <p className="text-2xl font-semibold text-amber-400 tabular-nums mt-1">{stats.pendingTasks}</p>
         </div>
-        <div className="p-4">
+        <div className="bg-[#13141A] p-4">
           <p className="text-xs text-zinc-400">Completion rate</p>
           <p className="text-2xl font-semibold text-blue-400 tabular-nums mt-1">{rate}%</p>
         </div>

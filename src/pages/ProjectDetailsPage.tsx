@@ -121,7 +121,7 @@ function KanbanColumn({
   return (
     <div
       ref={setNodeRef}
-      className={`bg-[#13141A] border rounded-lg p-3 flex flex-col min-h-[440px] transition-colors ${
+      className={`bg-[#13141A] border rounded-lg p-3 flex flex-col min-h-[200px] md:min-h-[440px] transition-colors ${
         isOver ? 'border-blue-500/70 bg-[#161822]' : 'border-[#22242D]'
       }`}
     >
@@ -389,7 +389,7 @@ export function ProjectDetailsPage() {
 
       {/* View Switcher & Priority Filter */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-0.5 bg-[#13141A] p-0.5 rounded-md border border-[#22242D]">
+        <div className="flex items-center gap-0.5 bg-[#13141A] p-0.5 rounded-md border border-[#22242D] overflow-x-auto max-w-full">
           <button
             onClick={() => setView('board')}
             className={`px-2.5 py-1 text-xs font-medium rounded inline-flex items-center gap-1.5 transition-colors ${
@@ -419,7 +419,7 @@ export function ProjectDetailsPage() {
         </div>
 
         {view !== 'github' && (
-          <div className="flex items-center gap-0.5 bg-[#13141A] p-0.5 rounded-md border border-[#22242D]">
+          <div className="flex items-center gap-0.5 bg-[#13141A] p-0.5 rounded-md border border-[#22242D] overflow-x-auto max-w-full">
             {['all', 'high', 'medium', 'low'].map((p) => (
               <button
                 key={p}
@@ -456,7 +456,7 @@ export function ProjectDetailsPage() {
       {/* List View */}
       {view === 'list' && (
         <div className="bg-[#13141A] border border-[#22242D] rounded-lg overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full min-w-[560px] text-left border-collapse">
             <thead>
               <tr className="border-b border-[#22242D] text-[11px] font-medium text-zinc-500">
                 <th className="py-2.5 px-4">Task</th>
@@ -703,7 +703,7 @@ export function ProjectDetailsPage() {
                   className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100 focus:outline-none focus:border-blue-500"
                 />
               </div>
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div>
                   <label className="block text-xs font-medium text-zinc-300 mb-1">Priority</label>
                   <select

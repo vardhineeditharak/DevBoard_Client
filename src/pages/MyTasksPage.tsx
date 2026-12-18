@@ -72,12 +72,12 @@ export function MyTasksPage() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-0.5 bg-[#13141A] p-0.5 rounded-md border border-[#22242D]">
+        <div className="flex items-center gap-0.5 bg-[#13141A] p-0.5 rounded-md border border-[#22242D] overflow-x-auto max-w-full">
           {['all', 'todo', 'in-progress', 'review', 'done'].map((s) => (
             <button
               key={s}
               onClick={() => setStatus(s)}
-              className={`px-2.5 py-1 text-xs font-medium rounded capitalize transition-colors ${
+              className={`px-2.5 py-1 text-xs font-medium rounded capitalize whitespace-nowrap transition-colors ${
                 status === s ? 'bg-[#22242D] text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'
               }`}
             >
@@ -86,12 +86,12 @@ export function MyTasksPage() {
           ))}
         </div>
 
-        <div className="flex items-center gap-0.5 bg-[#13141A] p-0.5 rounded-md border border-[#22242D]">
+        <div className="flex items-center gap-0.5 bg-[#13141A] p-0.5 rounded-md border border-[#22242D] overflow-x-auto max-w-full">
           {['all', 'high', 'medium', 'low'].map((p) => (
             <button
               key={p}
               onClick={() => setPriority(p)}
-              className={`px-2.5 py-1 text-xs font-medium rounded capitalize transition-colors ${
+              className={`px-2.5 py-1 text-xs font-medium rounded capitalize whitespace-nowrap transition-colors ${
                 priority === p ? 'bg-[#22242D] text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'
               }`}
             >

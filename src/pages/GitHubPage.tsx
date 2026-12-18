@@ -410,7 +410,7 @@ export function GitHubPage() {
 
               {/* Tabs + Filters */}
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex gap-1 bg-[#0E0F13] p-0.5 rounded-md border border-[#22242D]">
+                <div className="flex gap-1 bg-[#0E0F13] p-0.5 rounded-md border border-[#22242D] overflow-x-auto max-w-full">
                   {[
                     { id: 'pulls', label: `Pull Requests (${rawPulls.length})`, icon: GitPullRequest },
                     { id: 'issues', label: `Issues (${rawIssues.length})`, icon: AlertCircle },
@@ -432,12 +432,12 @@ export function GitHubPage() {
                 </div>
 
                 {activeTab !== 'commits' && (
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                     <input
                       value={itemSearch}
                       onChange={(e) => setItemSearch(e.target.value)}
                       placeholder="Filter # or title..."
-                      className="bg-[#09090B] border border-[#22242D] rounded-md px-2.5 py-1 text-xs text-zinc-200 placeholder-zinc-600 w-40 focus:outline-none focus:border-blue-500"
+                      className="bg-[#09090B] border border-[#22242D] rounded-md px-2.5 py-1 text-xs text-zinc-200 placeholder-zinc-600 flex-1 sm:flex-none sm:w-40 focus:outline-none focus:border-blue-500"
                     />
                     <div className="flex gap-0.5 bg-[#0E0F13] p-0.5 rounded-md border border-[#22242D]">
                       {(['all', 'open', 'closed'] as const).map((st) => (
@@ -472,7 +472,7 @@ export function GitHubPage() {
                         ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25'
                         : 'bg-zinc-500/10 text-zinc-400 border-zinc-600/30';
                       return (
-                        <div key={pr.id} className="p-3 flex items-center justify-between gap-3">
+                        <div key={pr.id} className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div className="min-w-0">
                             {prHref ? (
                               <a
@@ -515,7 +515,7 @@ export function GitHubPage() {
                           ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25'
                           : 'bg-zinc-500/10 text-zinc-400 border-zinc-600/30';
                       return (
-                        <div key={issue.id} className="p-3 flex items-center justify-between gap-3">
+                        <div key={issue.id} className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                           <div className="min-w-0">
                             {issueHref ? (
                               <a
