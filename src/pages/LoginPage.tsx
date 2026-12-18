@@ -79,8 +79,11 @@ export function LoginPage() {
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
           <div>
-            <label className="block text-xs font-medium text-zinc-300 mb-1">Email</label>
+            <label htmlFor="login-email" className="block text-xs font-medium text-zinc-300 mb-1">
+              Email
+            </label>
             <input
+              id="login-email"
               type="email"
               name="email"
               autoComplete="email"
@@ -94,8 +97,11 @@ export function LoginPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-zinc-300 mb-1">Password</label>
+            <label htmlFor="login-password" className="block text-xs font-medium text-zinc-300 mb-1">
+              Password
+            </label>
             <input
+              id="login-password"
               type="password"
               name="password"
               autoComplete="current-password"

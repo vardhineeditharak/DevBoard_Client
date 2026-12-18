@@ -203,12 +203,12 @@ export function DashboardPage() {
                 </Link>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#22242D]">
+              <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {recentProjects.map((project) => (
                   <Link
                     key={project._id}
                     to={`/projects/${project._id}`}
-                    className="p-4 hover:bg-[#181A22] transition-colors flex flex-col justify-between"
+                    className="p-3.5 rounded-md border border-[#22242D] bg-[#0E0F13] hover:border-[#323544] transition-colors flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-2.5">

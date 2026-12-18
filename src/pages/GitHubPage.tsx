@@ -224,14 +224,17 @@ export function GitHubPage() {
           }}
           className="bg-[#13141A] border border-[#22242D] rounded-lg p-4 space-y-2.5"
         >
-          <h2 className="text-xs font-medium text-zinc-300">Paste any GitHub repository, issue, or PR link</h2>
-          <div className="flex flex-wrap gap-2">
-            <input
-              value={repoUrl}
-              onChange={(e) => setRepoUrl(e.target.value)}
-              placeholder="https://github.com/facebook/react or owner/repo"
-              className="flex-1 min-w-[220px] bg-[#09090B] border border-[#22242D] rounded-md px-3 py-1.5 text-[13px] text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-blue-500"
-            />
+          <label htmlFor="gh-repo-url" className="block text-xs font-medium text-zinc-300">
+            Paste any GitHub repository, issue, or PR link
+          </label>
+          <input
+            id="gh-repo-url"
+            value={repoUrl}
+            onChange={(e) => setRepoUrl(e.target.value)}
+            placeholder="https://github.com/facebook/react or owner/repo"
+            className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-1.5 text-[13px] text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-blue-500"
+          />
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="submit"
               disabled={extractMutation.isPending || !repoUrl.trim()}
@@ -247,7 +250,7 @@ export function GitHubPage() {
               className="btn-press px-3 py-1.5 bg-[#191B22] hover:bg-[#22242D] disabled:opacity-60 border border-[#22242D] text-zinc-200 text-xs font-medium rounded-md inline-flex items-center gap-1.5"
             >
               <FolderPlus className="w-3.5 h-3.5" aria-hidden="true" />
-              {importMutation.isPending ? 'Saving…' : 'Import'}
+              {importMutation.isPending ? 'Saving…' : 'Import to workspace'}
             </button>
           </div>
         </form>

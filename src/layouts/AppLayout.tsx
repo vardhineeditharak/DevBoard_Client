@@ -42,7 +42,7 @@ export function AppLayout() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const { data: workspaces = [] } = useQuery<Workspace[]>({
+  const { data: workspaces = [], isLoading: loadingWorkspaces } = useQuery<Workspace[]>({
     queryKey: ['workspaces'],
     queryFn: async () => {
       const { data } = await api.get('/workspaces');
@@ -146,7 +146,9 @@ export function AppLayout() {
               disabled={workspaces.length === 0}
               className="w-full bg-[#13141A] border border-[#22242D] hover:border-[#323544] rounded-md px-2.5 py-1.5 text-xs font-medium text-zinc-200 focus:outline-none focus:border-blue-500"
             >
-              {workspaces.length === 0 ? (
+              {loadingWorkspaces ? (
+                <option value="">Loading…</option>
+              ) : workspaces.length === 0 ? (
                 <option value="">No workspaces</option>
               ) : (
                 workspaces.map((ws) => (
