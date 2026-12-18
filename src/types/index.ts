@@ -12,6 +12,7 @@ export interface Workspace {
   description?: string;
   owner: User | string;
   members: Array<{ user: User; role: 'owner' | 'admin' | 'member' }>;
+  myRole?: 'owner' | 'admin' | 'member';
   createdAt: string;
 }
 

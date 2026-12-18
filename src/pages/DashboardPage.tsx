@@ -12,6 +12,7 @@ import {
   PlusCircle,
   Users,
   Calendar,
+  Shield,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -24,11 +25,19 @@ import {
 } from 'recharts';
 import { api } from '../lib/api';
 import { useWorkspace } from '../context/WorkspaceContext';
-import type { Activity, Project, Task } from '../types';
+import type { Activity, Project, Task, Workspace } from '../types';
 
 export function DashboardPage() {
   const [range, setRange] = useState<'7D' | '30D' | '90D'>('7D');
   const { activeWorkspaceId } = useWorkspace();
+
+  const { data: workspaces = [] } = useQuery<Workspace[]>({
+    queryKey: ['workspaces'],
+    queryFn: async () => {
+      const { data } = await api.get('/workspaces');
+      return data.data;
+    },
+  });
 
   const { data, isLoading } = useQuery({
     queryKey: ['dashboard-stats', range, activeWorkspaceId],
@@ -125,7 +134,14 @@ export function DashboardPage() {
             Project velocity, open queue, and repository activity across your workspaces.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/workspaces"
+            className="btn-press px-3 py-1.5 bg-[#13141A] hover:bg-[#1B1D24] border border-[#22242D] text-zinc-200 text-xs font-medium rounded-md inline-flex items-center gap-1.5"
+          >
+            <Shield className="w-3.5 h-3.5 text-blue-400" />
+            Roles & accounts
+          </Link>
           <Link
             to="/github"
             className="btn-press px-3 py-1.5 bg-[#13141A] hover:bg-[#1B1D24] border border-[#22242D] text-zinc-200 text-xs font-medium rounded-md"
@@ -328,6 +344,39 @@ export function DashboardPage() {
 
         {/* Right Column */}
         <div className="space-y-5">
+          <section className="bg-[#13141A] border border-[#22242D] rounded-lg">
+            <div className="px-4 py-3 border-b border-[#22242D] flex items-center justify-between">
+              <h2 className="text-sm font-medium text-zinc-100">Workspace roles</h2>
+              <Link to="/workspaces" className="text-xs text-blue-400 hover:text-blue-300 font-medium">
+                Manage
+              </Link>
+            </div>
+
+            {workspaces.length === 0 ? (
+              <p className="p-4 text-xs text-zinc-500">No workspaces yet.</p>
+            ) : (
+              <div className="divide-y divide-[#22242D]">
+                {workspaces.slice(0, 4).map((ws) => (
+                  <Link
+                    key={ws._id}
+                    to="/workspaces"
+                    className="px-4 py-2.5 flex items-center justify-between gap-2 hover:bg-[#181A22] transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-zinc-200 truncate">{ws.name}</p>
+                      <p className="text-[11px] text-zinc-500 tabular-nums">
+                        {ws.members.length} {ws.members.length === 1 ? 'member' : 'members'}
+                      </p>
+                    </div>
+                    <span className="px-2 py-0.5 text-[10px] font-medium rounded border capitalize bg-[#0E0F13] border-[#22242D] text-zinc-300 shrink-0">
+                      {ws.myRole || 'member'}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
+
           <section className="bg-[#13141A] border border-[#22242D] rounded-lg">
             <div className="px-4 py-3 border-b border-[#22242D] flex items-center justify-between">
               <h2 className="text-sm font-medium text-zinc-100">Recent activity</h2>

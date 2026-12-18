@@ -1,17 +1,44 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Users, Plus, UserPlus } from 'lucide-react';
+import { Users, Plus, UserPlus, Trash2, Shield, X, AlertTriangle, UserMinus } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../lib/api';
+import { getSafeErrorMessage } from '../lib/errors';
+import { useWorkspace } from '../context/WorkspaceContext';
 import { UserAvatar } from '../components/UserAvatar';
 import type { Workspace } from '../types';
 
 export function WorkspacesPage() {
   const queryClient = useQueryClient();
+  const { activeWorkspaceId, setActiveWorkspaceId } = useWorkspace();
+
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+
+  // Invite / Create Account Modal
+  const [memberModalWs, setMemberModalWs] = useState<Workspace | null>(null);
+  const [memberMode, setMemberMode] = useState<'invite' | 'create'>('invite');
   const [memberEmail, setMemberEmail] = useState('');
-  const [selectedWs, setSelectedWs] = useState<string | null>(null);
+  const [memberRole, setMemberRole] = useState<'admin' | 'member'>('member');
+  const [newUserName, setNewUserName] = useState('');
+  const [newUserRoleTitle, setNewUserRoleTitle] = useState('Developer');
+  const [newUserPassword, setNewUserPassword] = useState('');
+
+  // 2-Step Delete Modal
+  const [deleteTarget, setDeleteTarget] = useState<Workspace | null>(null);
+  const [deleteStep, setDeleteStep] = useState<1 | 2>(1);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMemberModalWs(null);
+        setDeleteTarget(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const { data: workspaces = [] } = useQuery<Workspace[]>({
     queryKey: ['workspaces'],
@@ -30,28 +57,102 @@ export function WorkspacesPage() {
       queryClient.invalidateQueries({ queryKey: ['workspaces'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
     },
-    onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to create workspace'),
+    onError: (err) => toast.error(getSafeErrorMessage(err, 'Failed to create workspace')),
   });
 
   const addMemberMutation = useMutation({
-    mutationFn: ({ wsId, email }: { wsId: string; email: string }) =>
-      api.post(`/workspaces/${wsId}/members`, { email }),
+    mutationFn: () =>
+      api.post(`/workspaces/${memberModalWs!._id}/members`, {
+        email: memberEmail,
+        role: memberRole,
+      }),
     onSuccess: () => {
-      toast.success('Member invited');
+      toast.success(`Invited ${memberEmail} as ${memberRole}`);
       setMemberEmail('');
-      setSelectedWs(null);
+      setMemberRole('member');
+      setMemberModalWs(null);
       queryClient.invalidateQueries({ queryKey: ['workspaces'] });
     },
-    onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to invite member'),
+    onError: (err) => toast.error(getSafeErrorMessage(err, 'Failed to invite member')),
   });
+
+  const createMemberMutation = useMutation({
+    mutationFn: () =>
+      api.post(`/workspaces/${memberModalWs!._id}/create-member`, {
+        name: newUserName,
+        email: memberEmail,
+        password: newUserPassword,
+        roleTitle: newUserRoleTitle,
+        role: memberRole,
+      }),
+    onSuccess: () => {
+      toast.success(`Created account for ${newUserName} (${memberRole})`);
+      setNewUserName('');
+      setMemberEmail('');
+      setNewUserPassword('');
+      setNewUserRoleTitle('Developer');
+      setMemberRole('member');
+      setMemberModalWs(null);
+      queryClient.invalidateQueries({ queryKey: ['workspaces'] });
+    },
+    onError: (err) => toast.error(getSafeErrorMessage(err, 'Failed to create user account')),
+  });
+
+  const updateRoleMutation = useMutation({
+    mutationFn: ({ wsId, memberId, role }: { wsId: string; memberId: string; role: 'admin' | 'member' }) =>
+      api.patch(`/workspaces/${wsId}/members/${memberId}`, { role }),
+    onSuccess: () => {
+      toast.success('Workspace role updated');
+      queryClient.invalidateQueries({ queryKey: ['workspaces'] });
+    },
+    onError: (err) => toast.error(getSafeErrorMessage(err, 'Failed to update role')),
+  });
+
+  const removeMemberMutation = useMutation({
+    mutationFn: ({ wsId, memberId }: { wsId: string; memberId: string }) =>
+      api.delete(`/workspaces/${wsId}/members/${memberId}`),
+    onSuccess: () => {
+      toast.success('Member removed from workspace');
+      queryClient.invalidateQueries({ queryKey: ['workspaces'] });
+    },
+    onError: (err) => toast.error(getSafeErrorMessage(err, 'Failed to remove member')),
+  });
+
+  const deleteWorkspaceMutation = useMutation({
+    mutationFn: (wsId: string) => api.delete(`/workspaces/${wsId}`),
+    onSuccess: (_, deletedId) => {
+      toast.success('Workspace permanently deleted');
+      if (activeWorkspaceId === deletedId) {
+        setActiveWorkspaceId('');
+      }
+      setDeleteTarget(null);
+      setDeleteStep(1);
+      setDeleteConfirmText('');
+      queryClient.invalidateQueries({ queryKey: ['workspaces'] });
+      queryClient.invalidateQueries({ queryKey: ['projects'] });
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      queryClient.invalidateQueries({ queryKey: ['github-repos'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
+    },
+    onError: (err) => toast.error(getSafeErrorMessage(err, 'Failed to delete workspace')),
+  });
+
+  const roleBadge = (role: string) => {
+    if (role === 'owner') return 'bg-blue-500/10 text-blue-400 border-blue-500/25';
+    if (role === 'admin') return 'bg-amber-500/10 text-amber-400 border-amber-500/25';
+    return 'bg-zinc-500/10 text-zinc-400 border-zinc-600/30';
+  };
 
   return (
     <div className="space-y-5 max-w-6xl mx-auto">
       <div>
-        <h1 className="text-xl font-semibold text-zinc-100 tracking-tight">Workspaces</h1>
-        <p className="text-[13px] text-zinc-400 mt-0.5">Manage team spaces and collaborator access.</p>
+        <h1 className="text-xl font-semibold text-zinc-100 tracking-tight">Workspaces & Access</h1>
+        <p className="text-[13px] text-zinc-400 mt-0.5">
+          Manage team spaces, create member accounts, and assign per-workspace roles.
+        </p>
       </div>
 
+      {/* Create Workspace */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -63,6 +164,7 @@ export function WorkspacesPage() {
           <label className="block text-xs font-medium text-zinc-300 mb-1">Workspace name</label>
           <input
             required
+            minLength={2}
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Core Platform Team"
@@ -80,69 +182,409 @@ export function WorkspacesPage() {
         </div>
         <button
           type="submit"
+          disabled={createMutation.isPending}
           className="btn-press px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-md inline-flex items-center gap-1.5"
         >
           <Plus className="w-3.5 h-3.5" /> Create workspace
         </button>
       </form>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {workspaces.map((ws) => (
-          <div key={ws._id} className="bg-[#13141A] border border-[#22242D] rounded-lg p-4 space-y-3.5">
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-md bg-[#191B22] border border-[#22242D] text-blue-400 flex items-center justify-center">
-                  <Users className="w-4 h-4" />
+      {/* Workspaces Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {workspaces.map((ws) => {
+          const canManageMembers = ws.myRole === 'owner' || ws.myRole === 'admin';
+          const isOwner = ws.myRole === 'owner';
+
+          return (
+            <div key={ws._id} className="bg-[#13141A] border border-[#22242D] rounded-lg p-4 space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-md bg-[#191B22] border border-[#22242D] text-blue-400 flex items-center justify-center shrink-0">
+                    <Users className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm font-semibold text-zinc-100 truncate">{ws.name}</h3>
+                      <span
+                        className={`px-1.5 py-0.5 text-[10px] font-medium rounded border capitalize ${roleBadge(
+                          ws.myRole || 'member'
+                        )}`}
+                      >
+                        {ws.myRole || 'member'}
+                      </span>
+                    </div>
+                    <p className="text-xs text-zinc-500 truncate">{ws.description || 'Engineering workspace'}</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-zinc-100">{ws.name}</h3>
-                  <p className="text-xs text-zinc-500">{ws.description || 'Engineering workspace'}</p>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {canManageMembers && (
+                    <button
+                      onClick={() => {
+                        setMemberModalWs(ws);
+                        setMemberMode('invite');
+                        setMemberRole('member');
+                      }}
+                      className="btn-press px-2.5 py-1 bg-[#191B22] hover:bg-[#22242D] border border-[#22242D] text-xs text-blue-400 rounded-md inline-flex items-center gap-1 font-medium"
+                    >
+                      <UserPlus className="w-3.5 h-3.5" /> Add member
+                    </button>
+                  )}
+                  {isOwner && (
+                    <button
+                      onClick={() => {
+                        setDeleteTarget(ws);
+                        setDeleteStep(1);
+                        setDeleteConfirmText('');
+                      }}
+                      className="btn-press p-1.5 text-zinc-500 hover:text-rose-400 rounded-md hover:bg-[#191B22]"
+                      title="Delete workspace"
+                      aria-label={`Delete ${ws.name}`}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
-              <button
-                onClick={() => setSelectedWs(selectedWs === ws._id ? null : ws._id)}
-                className="text-xs text-blue-400 hover:text-blue-300 inline-flex items-center gap-1 font-medium"
-              >
-                <UserPlus className="w-3.5 h-3.5" /> Invite
+
+              {/* Members & Per-Workspace Role Assignment */}
+              <div className="pt-3 border-t border-[#22242D] space-y-2">
+                <div className="flex items-center justify-between text-[11px] text-zinc-500">
+                  <span className="inline-flex items-center gap-1">
+                    <Shield className="w-3 h-3" /> Workspace members ({ws.members.length})
+                  </span>
+                  <span>Role scoped to this workspace</span>
+                </div>
+
+                <div className="divide-y divide-[#22242D] border border-[#22242D] rounded-md bg-[#0E0F13]">
+                  {ws.members.map((m, idx) => {
+                    const memberUser = typeof m.user === 'object' ? m.user : null;
+                    const memberId = (memberUser as any)?._id || memberUser?.id || '';
+                    return (
+                      <div key={memberId || idx} className="px-3 py-2 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <UserAvatar user={memberUser} size={24} />
+                          <div className="min-w-0">
+                            <p className="text-xs font-medium text-zinc-200 truncate">
+                              {memberUser?.name || 'Member'}
+                            </p>
+                            <p className="text-[11px] text-zinc-500 truncate">
+                              {memberUser?.email || memberUser?.roleTitle || ''}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          {m.role === 'owner' || !canManageMembers ? (
+                            <span
+                              className={`px-2 py-0.5 text-[10px] font-medium rounded border capitalize ${roleBadge(
+                                m.role
+                              )}`}
+                            >
+                              {m.role}
+                            </span>
+                          ) : (
+                            <>
+                              <select
+                                value={m.role}
+                                onChange={(e) =>
+                                  updateRoleMutation.mutate({
+                                    wsId: ws._id,
+                                    memberId,
+                                    role: e.target.value as 'admin' | 'member',
+                                  })
+                                }
+                                aria-label={`Role for ${memberUser?.name || 'member'}`}
+                                className="bg-[#09090B] border border-[#22242D] rounded px-2 py-0.5 text-[11px] text-zinc-200"
+                              >
+                                <option value="admin">Admin</option>
+                                <option value="member">Member</option>
+                              </select>
+                              <button
+                                onClick={() => removeMemberMutation.mutate({ wsId: ws._id, memberId })}
+                                className="p-1 text-zinc-500 hover:text-rose-400 rounded hover:bg-[#191B22]"
+                                title="Remove member"
+                                aria-label={`Remove ${memberUser?.name || 'member'}`}
+                              >
+                                <UserMinus className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Add / Create Member Modal */}
+      {memberModalWs && (
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-[#13141A] border border-[#22242D] rounded-lg p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-base font-semibold text-zinc-100">Add member to {memberModalWs.name}</h2>
+                <p className="text-xs text-zinc-500 mt-0.5">Role applies only to this workspace.</p>
+              </div>
+              <button onClick={() => setMemberModalWs(null)} className="text-zinc-500 hover:text-zinc-200">
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            {selectedWs === ws._id && (
+            <div className="flex gap-1 bg-[#0E0F13] p-0.5 rounded-md border border-[#22242D] mb-4">
+              <button
+                type="button"
+                onClick={() => setMemberMode('invite')}
+                className={`flex-1 py-1.5 text-xs font-medium rounded transition-colors ${
+                  memberMode === 'invite' ? 'bg-[#22242D] text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'
+                }`}
+              >
+                Invite existing user
+              </button>
+              <button
+                type="button"
+                onClick={() => setMemberMode('create')}
+                className={`flex-1 py-1.5 text-xs font-medium rounded transition-colors ${
+                  memberMode === 'create' ? 'bg-[#22242D] text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'
+                }`}
+              >
+                Create user account
+              </button>
+            </div>
+
+            {memberMode === 'invite' ? (
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  addMemberMutation.mutate({ wsId: ws._id, email: memberEmail });
+                  addMemberMutation.mutate();
                 }}
-                className="flex gap-2"
+                className="space-y-3.5"
               >
-                <input
-                  type="email"
-                  required
-                  value={memberEmail}
-                  onChange={(e) => setMemberEmail(e.target.value)}
-                  placeholder="teammate@example.com"
-                  className="flex-1 bg-[#09090B] border border-[#22242D] rounded-md px-3 py-1.5 text-xs text-zinc-100"
-                />
-                <button type="submit" className="btn-press px-3 py-1.5 bg-blue-600 text-white text-xs rounded-md font-medium">
-                  Add
-                </button>
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1">User email</label>
+                  <input
+                    type="email"
+                    required
+                    value={memberEmail}
+                    onChange={(e) => setMemberEmail(e.target.value)}
+                    placeholder="teammate@company.com"
+                    className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100 focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1">Workspace role</label>
+                  <select
+                    value={memberRole}
+                    onChange={(e) => setMemberRole(e.target.value as 'admin' | 'member')}
+                    className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100"
+                  >
+                    <option value="member">Member — Create & manage tasks</option>
+                    <option value="admin">Admin — Manage projects, members & roles</option>
+                  </select>
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setMemberModalWs(null)}
+                    className="px-3 py-1.5 text-xs text-zinc-400"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={addMemberMutation.isPending}
+                    className="btn-press px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-md"
+                  >
+                    {addMemberMutation.isPending ? 'Inviting...' : 'Invite member'}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  createMemberMutation.mutate();
+                }}
+                className="space-y-3"
+              >
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-300 mb-1">Full name</label>
+                    <input
+                      required
+                      minLength={2}
+                      value={newUserName}
+                      onChange={(e) => setNewUserName(e.target.value)}
+                      placeholder="Alex Rivera"
+                      className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-300 mb-1">Job title</label>
+                    <input
+                      value={newUserRoleTitle}
+                      onChange={(e) => setNewUserRoleTitle(e.target.value)}
+                      placeholder="Backend Engineer"
+                      className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1">Email</label>
+                  <input
+                    type="email"
+                    required
+                    value={memberEmail}
+                    onChange={(e) => setMemberEmail(e.target.value)}
+                    placeholder="alex@company.com"
+                    className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-300 mb-1">Temporary password</label>
+                    <input
+                      type="password"
+                      required
+                      minLength={8}
+                      value={newUserPassword}
+                      onChange={(e) => setNewUserPassword(e.target.value)}
+                      placeholder="8+ characters"
+                      className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-300 mb-1">Workspace role</label>
+                    <select
+                      value={memberRole}
+                      onChange={(e) => setMemberRole(e.target.value as 'admin' | 'member')}
+                      className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-2.5 py-2 text-[13px] text-zinc-100"
+                    >
+                      <option value="member">Member</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setMemberModalWs(null)}
+                    className="px-3 py-1.5 text-xs text-zinc-400"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={createMemberMutation.isPending}
+                    className="btn-press px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-md"
+                  >
+                    {createMemberMutation.isPending ? 'Creating...' : 'Create & assign role'}
+                  </button>
+                </div>
               </form>
             )}
-
-            <div className="pt-3 border-t border-[#22242D] flex flex-wrap gap-1.5">
-              {ws.members.map((m, idx) => (
-                <span
-                  key={idx}
-                  className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#0E0F13] border border-[#22242D] rounded text-[11px] text-zinc-300"
-                >
-                  <UserAvatar user={typeof m.user === 'object' ? m.user : null} size={18} />
-                  {typeof m.user === 'object' ? m.user.name : 'Member'} · <span className="text-zinc-500">{m.role}</span>
-                </span>
-              ))}
-            </div>
           </div>
-        ))}
-      </div>
+        </div>
+      )}
+
+      {/* 2-Step Workspace Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-[#13141A] border border-rose-500/30 rounded-lg p-5">
+            <div className="flex items-start justify-between gap-3 mb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-md bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400">
+                  <AlertTriangle className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="text-base font-semibold text-zinc-100">Delete workspace</h2>
+                  <p className="text-[11px] text-zinc-500">Step {deleteStep} of 2</p>
+                </div>
+              </div>
+              <button onClick={() => setDeleteTarget(null)} className="text-zinc-500 hover:text-zinc-200">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {deleteStep === 1 ? (
+              <div className="space-y-4">
+                <p className="text-xs text-zinc-300 leading-relaxed">
+                  You are about to delete <strong className="text-white">{deleteTarget.name}</strong>. This will
+                  permanently remove all projects, tasks, comments, activity history, and synced GitHub mirrors in this
+                  workspace.
+                </p>
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(null)}
+                    className="px-3 py-1.5 text-xs text-zinc-400 hover:text-zinc-200"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteStep(2)}
+                    className="btn-press px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-medium rounded-md"
+                  >
+                    Continue
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (deleteConfirmText === deleteTarget.name) {
+                    deleteWorkspaceMutation.mutate(deleteTarget._id);
+                  }
+                }}
+                className="space-y-3.5"
+              >
+                <p className="text-xs text-zinc-300">
+                  Type <span className="font-mono text-rose-300 select-all">{deleteTarget.name}</span> to confirm
+                  permanent deletion:
+                </p>
+                <input
+                  autoFocus
+                  value={deleteConfirmText}
+                  onChange={(e) => setDeleteConfirmText(e.target.value)}
+                  placeholder={deleteTarget.name}
+                  className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100 focus:outline-none focus:border-rose-500"
+                />
+                <div className="flex justify-between items-center pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setDeleteStep(1)}
+                    className="text-xs text-zinc-400 hover:text-zinc-200"
+                  >
+                    Back
+                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(null)}
+                      className="px-3 py-1.5 text-xs text-zinc-400 hover:text-zinc-200"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={deleteConfirmText !== deleteTarget.name || deleteWorkspaceMutation.isPending}
+                      className="btn-press px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white text-xs font-medium rounded-md"
+                    >
+                      {deleteWorkspaceMutation.isPending ? 'Deleting...' : 'Permanently delete'}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
