@@ -2,7 +2,7 @@ export function getSafeErrorMessage(err: unknown, fallback: string): string {
   const anyErr = err as { response?: { status?: number; data?: { message?: string } } };
   const status = anyErr?.response?.status;
 
-  if (status === 401) return 'Authentication required. Please sign in again.';
+  if (status === 401) return anyErr?.response?.data?.message || fallback;
   if (status === 403) return 'You do not have permission to perform this action.';
   if (status === 404) return 'The requested resource was not found.';
   if (status === 409) return anyErr?.response?.data?.message || 'This item already exists.';
