@@ -27,13 +27,8 @@ export function AnalyticsPage() {
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-zinc-100 tracking-tight">Analytics</h1>
-          <p className="text-[13px] text-zinc-400 mt-0.5">
-            Workspace delivery metrics and task throughput breakdown.
-          </p>
-        </div>
-        <div className="flex items-center gap-1 bg-[#13141A] p-0.5 rounded-md border border-[#22242D]">
+        <h1 className="text-lg font-semibold text-white tracking-[-0.015em]">Analytics</h1>
+        <div className="flex items-center gap-1 bg-[#121216] p-0.5 rounded-md border border-[#1F1F25]">
           {(['7D', '30D', '90D'] as const).map((r) => (
             <button
               key={r}

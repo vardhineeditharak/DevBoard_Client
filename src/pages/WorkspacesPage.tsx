@@ -171,12 +171,7 @@ export function WorkspacesPage() {
 
   return (
     <div className="space-y-5 max-w-6xl mx-auto">
-      <div>
-        <h1 className="text-xl font-semibold text-zinc-100 tracking-tight">Workspaces & Access</h1>
-        <p className="text-[13px] text-zinc-400 mt-0.5">
-          Manage team spaces, create member accounts, and assign per-workspace roles.
-        </p>
-      </div>
+      <h1 className="text-lg font-semibold text-white tracking-[-0.015em]">Workspaces & Access</h1>
 
       {/* Create Workspace */}
       <form

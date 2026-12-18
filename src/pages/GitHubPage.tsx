@@ -208,12 +208,7 @@ export function GitHubPage() {
 
   return (
     <div className="space-y-5 max-w-7xl mx-auto">
-      <div>
-        <h1 className="text-xl font-semibold text-zinc-100 tracking-tight">GitHub Explorer & Sync</h1>
-        <p className="text-[13px] text-zinc-400 mt-0.5">
-          Paste any public GitHub link to extract Pull Requests, Issues, and Commits, or import it into a project.
-        </p>
-      </div>
+      <h1 className="text-lg font-semibold text-white tracking-[-0.015em]">GitHub</h1>
 
       {/* Extract / Import Bar + Browse by Username */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

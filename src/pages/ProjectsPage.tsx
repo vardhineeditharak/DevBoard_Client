@@ -85,10 +85,7 @@ export function ProjectsPage() {
   return (
     <div className="space-y-5 max-w-7xl mx-auto">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-zinc-100 tracking-tight">Projects</h1>
-          <p className="text-[13px] text-zinc-400 mt-0.5">Track repositories, task queues, and delivery status.</p>
-        </div>
+        <h1 className="text-lg font-semibold text-white tracking-[-0.015em]">Projects</h1>
         <button
           onClick={() => setShowModal(true)}
           className="btn-press px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-md inline-flex items-center gap-1.5"

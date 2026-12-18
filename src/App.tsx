@@ -67,7 +67,18 @@ export default function App() {
           </Routes>
           </BrowserRouter>
         </WorkspaceProvider>
-        <Toaster theme="dark" position="bottom-right" richColors />
+        <Toaster
+          theme="dark"
+          position="bottom-right"
+          toastOptions={{
+            style: {
+              background: '#141418',
+              border: '1px solid #27272E',
+              color: '#EDEDEF',
+              fontSize: '12px',
+            },
+          }}
+        />
       </AuthProvider>
     </QueryClientProvider>
   );

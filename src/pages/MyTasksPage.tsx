@@ -55,10 +55,7 @@ export function MyTasksPage() {
   return (
     <div className="space-y-5 max-w-6xl mx-auto">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-zinc-100 tracking-tight">My Tasks</h1>
-          <p className="text-[13px] text-zinc-400 mt-0.5">Filter and update tasks across your workspace queue.</p>
-        </div>
+        <h1 className="text-lg font-semibold text-white tracking-[-0.015em]">My Tasks</h1>
         <button
           onClick={() => setOnlyMine((v) => !v)}
           className={`btn-press px-3 py-1.5 rounded-md border text-xs font-medium transition-colors ${

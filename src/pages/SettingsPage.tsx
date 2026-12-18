@@ -158,12 +158,7 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      <div>
-        <h1 className="text-xl font-semibold text-zinc-100 tracking-tight">Settings</h1>
-        <p className="text-[13px] text-zinc-400 mt-0.5">
-          Manage your developer profile, account security, and workspace memberships.
-        </p>
-      </div>
+      <h1 className="text-lg font-semibold text-white tracking-[-0.015em]">Settings</h1>
 
       <div className="flex flex-col md:flex-row gap-6 items-start">
         {/* Settings Sidebar Nav */}
