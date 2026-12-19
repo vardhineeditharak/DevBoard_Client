@@ -9,6 +9,16 @@ import { SocialAuthButtons } from '../components/SocialAuthButtons';
 import DotGrid from '../components/DotGrid';
 import { getSafeErrorMessage } from '../lib/errors';
 
+const OAUTH_ERROR_MESSAGES: Record<string, string> = {
+  state_mismatch: 'Sign-in session expired or cookies were blocked. Please try again.',
+  access_denied: 'Sign-in was canceled or access was denied by the provider.',
+  email_not_found: 'Your OAuth account did not provide a verified email address.',
+  account_not_linked: 'An account with this email already exists. Sign in with your email and password.',
+  invalid_callback_url: 'Callback URL is not trusted. Check CLIENT_URL and BETTER_AUTH_URL on the server.',
+  unable_to_create_user: 'Could not create your account from the OAuth profile.',
+  oauth_code_verification_failed: 'Could not verify the OAuth authorization code. Check client secret and redirect URI.',
+};
+
 export function LoginPage() {
   const { login, demoLogin } = useAuth();
   const { theme, toggleTheme } = useTheme();
@@ -23,10 +33,16 @@ export function LoginPage() {
   const isDark = theme === 'dark';
 
   useEffect(() => {
-    if (searchParams.get('error') === 'oauth') {
-      toast.error('Social sign-in could not be completed. Please try again.');
+    const oauthError = searchParams.get('error');
+    if (oauthError) {
+      const safeCode = oauthError.trim().toLowerCase();
+      const message = Object.prototype.hasOwnProperty.call(OAUTH_ERROR_MESSAGES, safeCode)
+        ? OAUTH_ERROR_MESSAGES[safeCode]
+        : `Social sign-in failed (${safeCode.replace(/[^a-z0-9_-]/g, '') || 'oauth'}). Please try again.`;
+      toast.error(message);
       const next = new URLSearchParams(searchParams);
       next.delete('error');
+      next.delete('error_description');
       setSearchParams(next, { replace: true });
     }
   }, [searchParams, setSearchParams]);

@@ -72,7 +72,7 @@ export function SocialAuthButtons({ disabled = false }: SocialAuthButtonsProps) 
       const result = await authClient.signIn.social({
         provider,
         callbackURL: `${window.location.origin}/`,
-        errorCallbackURL: `${window.location.origin}/login?error=oauth`,
+        errorCallbackURL: `${window.location.origin}/login`,
       });
       if (result?.error) {
         toast.error(
