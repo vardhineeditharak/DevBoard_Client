@@ -4,6 +4,7 @@ export interface User {
   email: string;
   avatar?: string;
   roleTitle?: string;
+  onboardingCompleted?: boolean;
 }
 
 export type WorkspaceRole = 'owner' | 'admin' | 'maintainer' | 'developer' | 'member' | 'viewer';
