@@ -22,14 +22,13 @@ export function UserAvatar({
   animate = false,
   className = '',
 }: UserAvatarProps) {
-  const resolvedSeed =
-    seed || user?.avatar || user?.email || user?.name || 'devboard-user';
+  const resolvedSeed = seed || user?.avatar || user?.email || user?.name || 'devboard-user';
   const label = user?.name || 'User';
 
   if (animate) {
     return (
       <span
-        className={`inline-flex items-center justify-center rounded-full overflow-hidden ring-1 ring-[#2A2D39] shrink-0 ${className}`}
+        className={`inline-flex items-center justify-center rounded-full overflow-hidden ring-1 ring-[var(--border-subtle)] shrink-0 ${className}`}
         style={{ width: size, height: size }}
         title={label}
       >
@@ -40,7 +39,7 @@ export function UserAvatar({
 
   return (
     <span
-      className={`inline-flex items-center justify-center rounded-full overflow-hidden ring-1 ring-[#2A2D39] shrink-0 ${className}`}
+      className={`inline-flex items-center justify-center rounded-full overflow-hidden ring-1 ring-[var(--border-subtle)] shrink-0 ${className}`}
       style={{ width: size, height: size }}
       title={label}
     >

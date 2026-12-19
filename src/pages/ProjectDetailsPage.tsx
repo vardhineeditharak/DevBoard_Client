@@ -40,11 +40,17 @@ import { UserAvatar } from '../components/UserAvatar';
 import type { Task, TaskSubtask, User } from '../types';
 
 const COLUMNS: Array<{ id: Task['status']; title: string; dot: string }> = [
-  { id: 'todo', title: 'To Do', dot: 'bg-zinc-400' },
-  { id: 'in-progress', title: 'In Progress', dot: 'bg-blue-400' },
-  { id: 'review', title: 'Review', dot: 'bg-amber-400' },
-  { id: 'done', title: 'Done', dot: 'bg-emerald-400' },
+  { id: 'todo', title: 'To do', dot: 'bg-[var(--ink-muted)]' },
+  { id: 'in-progress', title: 'In progress', dot: 'bg-[var(--accent)]' },
+  { id: 'review', title: 'Review', dot: 'bg-[var(--warn)]' },
+  { id: 'done', title: 'Done', dot: 'bg-[var(--ok)]' },
 ];
+
+function priorityDotColor(priority: Task['priority']) {
+  if (priority === 'high') return 'bg-[var(--danger)]';
+  if (priority === 'medium') return 'bg-[var(--warn)]';
+  return 'bg-[var(--border-strong)]';
+}
 
 function DraggableTaskCard({ task, onSelect }: { task: Task; onSelect: (t: Task) => void }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
@@ -53,14 +59,6 @@ function DraggableTaskCard({ task, onSelect }: { task: Task; onSelect: (t: Task)
   });
 
   const style = transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined;
-
-  const priorityColor =
-    task.priority === 'high'
-      ? 'bg-rose-500/10 text-rose-400 border-rose-500/20'
-      : task.priority === 'medium'
-      ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
-      : 'bg-zinc-500/10 text-zinc-400 border-zinc-600/30';
-
   const isOverdue = task.dueDate && task.status !== 'done' && new Date(task.dueDate) < new Date();
   const labels = task.labels || [];
   const subtasks = task.subtasks || [];
@@ -73,34 +71,43 @@ function DraggableTaskCard({ task, onSelect }: { task: Task; onSelect: (t: Task)
       {...listeners}
       {...attributes}
       onClick={() => onSelect(task)}
-      className={`bg-[#0E0F13] border border-[#22242D] hover:border-[#323544] rounded-md p-3 cursor-grab active:cursor-grabbing transition-colors ${
-        isDragging ? 'opacity-80 shadow-xl ring-1 ring-blue-500' : ''
+      className={`bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-md p-3.5 cursor-grab active:cursor-grabbing transition-colors shadow-[var(--shadow-sheet)] ${
+        isDragging ? 'opacity-90 ring-2 ring-[var(--accent)] shadow-[var(--shadow-pop)] z-20' : ''
       }`}
     >
-      <div className="flex items-center justify-between gap-2 mb-1.5">
-        <span className={`px-1.5 py-0.5 text-[10px] font-medium rounded border capitalize ${priorityColor}`}>
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--ink-muted)] capitalize">
+          <span className={`w-1.5 h-1.5 rounded-full ${priorityDotColor(task.priority)}`} />
           {task.priority}
         </span>
         {task.githubIssueNumber && (
-          <span className="text-[11px] text-blue-400 font-mono tabular-nums">#{task.githubIssueNumber}</span>
+          <span className="text-[11px] text-[var(--accent)] font-mono tabular-nums">
+            #{task.githubIssueNumber}
+          </span>
         )}
       </div>
 
-      <h4 className="text-[13px] font-medium text-zinc-100 leading-snug">{task.title}</h4>
-      {task.description && <p className="text-xs text-zinc-500 mt-1 line-clamp-2">{task.description}</p>}
+      <h4 className="text-[13.5px] font-medium text-[var(--ink-primary)] leading-snug">
+        {task.title}
+      </h4>
+      {task.description && (
+        <p className="text-xs text-[var(--ink-muted)] mt-1 line-clamp-2 leading-relaxed">
+          {task.description}
+        </p>
+      )}
 
       {labels.length > 0 && (
-        <div className="flex flex-wrap gap-1 mt-2">
+        <div className="flex flex-wrap gap-1 mt-2.5">
           {labels.slice(0, 3).map((lbl) => (
             <span
               key={lbl}
-              className={`px-1.5 py-0.5 text-[10px] font-medium rounded border ${getLabelStyle(lbl)}`}
+              className={`px-1.5 py-0.5 text-[10.5px] font-medium rounded border ${getLabelStyle(lbl)}`}
             >
               {lbl}
             </span>
           ))}
           {labels.length > 3 && (
-            <span className="px-1.5 py-0.5 text-[10px] text-zinc-500 border border-[#22242D] rounded">
+            <span className="px-1.5 py-0.5 text-[10.5px] text-[var(--ink-muted)] border border-[var(--border-subtle)] rounded">
               +{labels.length - 3}
             </span>
           )}
@@ -108,22 +115,22 @@ function DraggableTaskCard({ task, onSelect }: { task: Task; onSelect: (t: Task)
       )}
 
       {(task.assigneeId || task.dueDate || subtasks.length > 0) && (
-        <div className="mt-3 pt-2 border-t border-[#1D1F27] flex items-center justify-between gap-2">
+        <div className="mt-3 pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             {task.dueDate && (
               <span
                 className={`inline-flex items-center gap-1 text-[11px] tabular-nums shrink-0 ${
-                  isOverdue ? 'text-rose-400' : 'text-zinc-500'
+                  isOverdue ? 'text-[var(--danger)] font-medium' : 'text-[var(--ink-muted)]'
                 }`}
               >
                 <Calendar className="w-3 h-3" />
-                {new Date(task.dueDate).toLocaleDateString()}
+                {new Date(task.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
               </span>
             )}
             {subtasks.length > 0 && (
               <span
                 className={`inline-flex items-center gap-1 text-[11px] tabular-nums shrink-0 ${
-                  completedSubtasks === subtasks.length ? 'text-emerald-400' : 'text-zinc-500'
+                  completedSubtasks === subtasks.length ? 'text-[var(--ok)] font-medium' : 'text-[var(--ink-muted)]'
                 }`}
                 title={`${completedSubtasks} of ${subtasks.length} subtasks completed`}
               >
@@ -135,7 +142,9 @@ function DraggableTaskCard({ task, onSelect }: { task: Task; onSelect: (t: Task)
           {task.assigneeId && (
             <div className="inline-flex items-center gap-1.5 min-w-0 ml-auto">
               <UserAvatar user={task.assigneeId} size={20} />
-              <span className="text-[11px] text-zinc-300 truncate max-w-[120px]">{task.assigneeId.name}</span>
+              <span className="text-[11.5px] font-medium text-[var(--ink-secondary)] truncate max-w-[115px]">
+                {task.assigneeId.name}
+              </span>
             </div>
           )}
         </div>
@@ -162,23 +171,31 @@ function KanbanColumn({
   return (
     <div
       ref={setNodeRef}
-      className={`bg-[#13141A] border rounded-lg p-3 flex flex-col min-h-[200px] md:min-h-[440px] transition-colors ${
-        isOver ? 'border-blue-500/70 bg-[#161822]' : 'border-[#22242D]'
+      className={`rounded-lg p-2.5 flex flex-col min-h-[380px] transition-colors border ${
+        isOver
+          ? 'bg-[var(--accent-soft)] border-[var(--accent)]'
+          : 'bg-[var(--bg-shell)]/65 dark:bg-[var(--bg-inset)] border-[var(--border-subtle)]'
       }`}
     >
-      <div className="flex items-center justify-between mb-3 px-0.5">
+      <div className="flex items-center justify-between px-1.5 py-1.5 mb-2">
         <div className="flex items-center gap-2">
           <span className={`w-2 h-2 rounded-full ${dot}`} />
-          <h3 className="text-xs font-semibold text-zinc-200">{title}</h3>
+          <h3 className="text-[13px] font-semibold text-[var(--ink-primary)]">{title}</h3>
         </div>
-        <span className="text-[11px] text-zinc-400 tabular-nums bg-[#0E0F13] border border-[#22242D] px-1.5 py-0.5 rounded">
+        <span className="text-xs font-medium text-[var(--ink-muted)] tabular-nums">
           {tasks.length}
         </span>
       </div>
-      <div className="space-y-2 flex-1">
+
+      <div className="space-y-2.5 flex-1">
         {tasks.map((task) => (
           <DraggableTaskCard key={task._id} task={task} onSelect={onSelectTask} />
         ))}
+        {tasks.length === 0 && (
+          <div className="h-24 border border-dashed border-[var(--border-strong)]/60 rounded-md flex items-center justify-center text-xs text-[var(--ink-muted)]">
+            Drop task here
+          </div>
+        )}
       </div>
     </div>
   );
@@ -345,12 +362,8 @@ export function ProjectDetailsPage() {
       }
     },
     onError: (err, _, context) => {
-      if (context?.previousProject) {
-        queryClient.setQueryData(['project', id], context.previousProject);
-      }
-      if (context?.previousSelected) {
-        setSelectedTask(context.previousSelected);
-      }
+      if (context?.previousProject) queryClient.setQueryData(['project', id], context.previousProject);
+      if (context?.previousSelected) setSelectedTask(context.previousSelected);
       toast.error(getSafeErrorMessage(err, 'Failed to update task'));
     },
     onSettled: () => {
@@ -381,12 +394,8 @@ export function ProjectDetailsPage() {
       return { previousProject, previousSelected };
     },
     onError: (err, _, context) => {
-      if (context?.previousProject) {
-        queryClient.setQueryData(['project', id], context.previousProject);
-      }
-      if (context?.previousSelected) {
-        setSelectedTask(context.previousSelected);
-      }
+      if (context?.previousProject) queryClient.setQueryData(['project', id], context.previousProject);
+      if (context?.previousSelected) setSelectedTask(context.previousSelected);
       toast.error(getSafeErrorMessage(err, 'Failed to update status'));
     },
     onSettled: () => {
@@ -416,7 +425,7 @@ export function ProjectDetailsPage() {
       queryClient.invalidateQueries({ queryKey: ['project', id] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
     },
-    onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to delete task'),
+    onError: (err) => toast.error(getSafeErrorMessage(err, 'Failed to delete task')),
   });
 
   const syncRepoMutation = useMutation({
@@ -453,7 +462,7 @@ export function ProjectDetailsPage() {
   };
 
   if (isLoading) {
-    return <div className="h-64 bg-[#13141A] border border-[#22242D] rounded-lg animate-pulse" />;
+    return <div className="h-72 sheet animate-pulse max-w-7xl mx-auto" />;
   }
 
   const allTasks: Task[] = project?.tasks || [];
@@ -492,10 +501,9 @@ export function ProjectDetailsPage() {
 
   const removeLabelFromSelected = (label: string) => {
     if (!selectedTask) return;
-    const next = (selectedTask.labels || []).filter((l) => l !== label);
     updateTaskMutation.mutate({
       taskId: selectedTask._id,
-      payload: { labels: next },
+      payload: { labels: (selectedTask.labels || []).filter((l) => l !== label) },
     });
   };
 
@@ -528,66 +536,75 @@ export function ProjectDetailsPage() {
 
   const deleteSubtaskFromSelected = (index: number) => {
     if (!selectedTask) return;
-    const next = (selectedTask.subtasks || []).filter((_, i) => i !== index);
     updateTaskMutation.mutate({
       taskId: selectedTask._id,
-      payload: { subtasks: next },
+      payload: { subtasks: (selectedTask.subtasks || []).filter((_, i) => i !== index) },
     });
   };
 
   return (
-    <div className="space-y-5 max-w-7xl mx-auto">
+    <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Link
             to="/projects"
-            className="text-xs text-zinc-400 hover:text-zinc-200 inline-flex items-center gap-1 mb-2"
+            className="text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] inline-flex items-center gap-1.5 mb-2"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Projects
           </Link>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold text-white tracking-[-0.02em]">{project?.name}</h1>
+            <h1 className="text-[28px] font-semibold tracking-[-0.03em] leading-[1.1] text-[var(--ink-primary)]">
+              {project?.name}
+            </h1>
             {project?.githubRepo && safeExternalUrl(project.githubRepo.url) && (
               <a
                 href={safeExternalUrl(project.githubRepo.url)!}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#121216] border border-[#1F1F25] hover:border-[#2C2C35] rounded-md text-xs font-mono text-zinc-300"
+                className="btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono text-[var(--ink-secondary)]"
               >
-                <GitBranch className="w-3.5 h-3.5 text-blue-400" />
+                <GitBranch className="w-3.5 h-3.5 text-[var(--accent)]" />
                 {project.githubRepo.fullName}
-                <ExternalLink className="w-3 h-3 text-zinc-500" />
+                <ExternalLink className="w-3 h-3 text-[var(--ink-muted)]" />
               </a>
             )}
           </div>
-          {project?.description && <p className="text-sm text-zinc-400 mt-1.5">{project.description}</p>}
+          {project?.description && (
+            <p className="text-[13.5px] text-[var(--ink-muted)] mt-1.5 max-w-2xl">
+              {project.description}
+            </p>
+          )}
         </div>
 
         <button
           onClick={() => setShowNewTask(true)}
-          className="btn-press px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-[13px] font-medium rounded-md inline-flex items-center gap-2"
+          className="btn-primary px-4 py-2 text-[13px] inline-flex items-center gap-2"
         >
           <Plus className="w-4 h-4" />
           New task
         </button>
       </div>
 
-      {/* View Switcher & Priority Filter */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-0.5 bg-[#13141A] p-0.5 rounded-md border border-[#22242D] overflow-x-auto max-w-full">
+      {/* Underline View Tabs & Filters */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-3">
+        <div className="flex items-center gap-5 overflow-x-auto max-w-full">
           <button
             onClick={() => setView('board')}
-            className={`px-2.5 py-1 text-xs font-medium rounded inline-flex items-center gap-1.5 transition-colors ${
-              view === 'board' ? 'bg-[#22242D] text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'
+            className={`pb-3 -mb-[13px] text-[13px] font-medium inline-flex items-center gap-1.5 border-b-2 transition-colors ${
+              view === 'board'
+                ? 'border-[var(--accent)] text-[var(--ink-primary)]'
+                : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
             }`}
           >
             <LayoutGrid className="w-3.5 h-3.5" /> Board
           </button>
           <button
             onClick={() => setView('list')}
-            className={`px-2.5 py-1 text-xs font-medium rounded inline-flex items-center gap-1.5 transition-colors ${
-              view === 'list' ? 'bg-[#22242D] text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'
+            className={`pb-3 -mb-[13px] text-[13px] font-medium inline-flex items-center gap-1.5 border-b-2 transition-colors ${
+              view === 'list'
+                ? 'border-[var(--accent)] text-[var(--ink-primary)]'
+                : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
             }`}
           >
             <ListIcon className="w-3.5 h-3.5" /> List
@@ -595,8 +612,10 @@ export function ProjectDetailsPage() {
           {project?.githubRepo && (
             <button
               onClick={() => setView('github')}
-              className={`px-2.5 py-1 text-xs font-medium rounded inline-flex items-center gap-1.5 transition-colors ${
-                view === 'github' ? 'bg-[#22242D] text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'
+              className={`pb-3 -mb-[13px] text-[13px] font-medium inline-flex items-center gap-1.5 border-b-2 transition-colors ${
+                view === 'github'
+                  ? 'border-[var(--accent)] text-[var(--ink-primary)]'
+                  : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
               }`}
             >
               <GitBranch className="w-3.5 h-3.5" /> GitHub
@@ -611,7 +630,7 @@ export function ProjectDetailsPage() {
                 aria-label="Filter by label"
                 value={labelFilter}
                 onChange={(e) => setLabelFilter(e.target.value)}
-                className="bg-[#13141A] border border-[#22242D] rounded-md px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-blue-500"
+                className="input-field px-2.5 py-1.5 text-xs"
               >
                 <option value="all">All labels</option>
                 {availableLabels.map((lbl) => (
@@ -621,19 +640,17 @@ export function ProjectDetailsPage() {
                 ))}
               </select>
             )}
-            <div className="flex items-center gap-0.5 bg-[#13141A] p-0.5 rounded-md border border-[#22242D] overflow-x-auto max-w-full">
-              {['all', 'high', 'medium', 'low'].map((p) => (
-                <button
-                  key={p}
-                  onClick={() => setPriorityFilter(p)}
-                  className={`px-2.5 py-1 text-xs font-medium rounded capitalize transition-colors ${
-                    priorityFilter === p ? 'bg-[#22242D] text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'
-                  }`}
-                >
-                  {p}
-                </button>
-              ))}
-            </div>
+            <select
+              aria-label="Filter by priority"
+              value={priorityFilter}
+              onChange={(e) => setPriorityFilter(e.target.value)}
+              className="input-field px-2.5 py-1.5 text-xs"
+            >
+              <option value="all">All priorities</option>
+              <option value="high">High priority</option>
+              <option value="medium">Medium priority</option>
+              <option value="low">Low priority</option>
+            </select>
           </div>
         )}
       </div>
@@ -658,24 +675,24 @@ export function ProjectDetailsPage() {
 
       {/* List View */}
       {view === 'list' && (
-        <div className="bg-[#13141A] border border-[#22242D] rounded-lg overflow-x-auto">
-          <table className="w-full min-w-[560px] text-left border-collapse">
+        <div className="sheet overflow-x-auto">
+          <table className="w-full min-w-[600px] text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#22242D] text-[11px] font-medium text-zinc-500">
-                <th className="py-2.5 px-4">Task</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3">Priority</th>
-                <th className="py-2.5 px-3">Assignee</th>
-                <th className="py-2.5 px-4 text-right">Due</th>
+              <tr className="border-b border-[var(--border-subtle)] text-xs font-medium text-[var(--ink-muted)]">
+                <th className="py-2.5 px-4 font-medium">Task</th>
+                <th className="py-2.5 px-3 font-medium">Status</th>
+                <th className="py-2.5 px-3 font-medium">Priority</th>
+                <th className="py-2.5 px-3 font-medium">Assignee</th>
+                <th className="py-2.5 px-4 font-medium text-right">Due</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#22242D] text-[13px]">
+            <tbody className="divide-y divide-[var(--border-subtle)] text-[13px]">
               {tasks.map((task) => (
-                <tr key={task._id} className="hover:bg-[#171922] transition-colors">
-                  <td className="py-2.5 px-4">
+                <tr key={task._id} className="hover:bg-[var(--bg-hover)] transition-colors">
+                  <td className="py-3 px-4">
                     <button
                       onClick={() => setSelectedTask(task)}
-                      className="text-left font-medium text-zinc-100 hover:text-blue-400"
+                      className="text-left font-medium text-[var(--ink-primary)] hover:text-[var(--accent)]"
                     >
                       {task.title}
                     </button>
@@ -684,13 +701,13 @@ export function ProjectDetailsPage() {
                         {(task.labels || []).map((lbl) => (
                           <span
                             key={lbl}
-                            className={`px-1.5 py-0.5 text-[10px] font-medium rounded border ${getLabelStyle(lbl)}`}
+                            className={`px-1.5 py-0.5 text-[10.5px] font-medium rounded border ${getLabelStyle(lbl)}`}
                           >
                             {lbl}
                           </span>
                         ))}
                         {task.subtasks && task.subtasks.length > 0 && (
-                          <span className="inline-flex items-center gap-1 text-[10px] text-zinc-500 tabular-nums">
+                          <span className="inline-flex items-center gap-1 text-[11px] text-[var(--ink-muted)] tabular-nums">
                             <CheckSquare className="w-3 h-3" />
                             {task.subtasks.filter((s) => s.completed).length}/{task.subtasks.length}
                           </span>
@@ -698,33 +715,43 @@ export function ProjectDetailsPage() {
                       </div>
                     )}
                   </td>
-                  <td className="py-2.5 px-3">
+                  <td className="py-3 px-3">
                     <select
                       value={task.status}
                       onChange={(e) =>
                         moveTaskMutation.mutate({ taskId: task._id, status: e.target.value as Task['status'] })
                       }
-                      className="bg-[#09090B] border border-[#22242D] rounded px-2 py-1 text-xs text-zinc-200"
+                      className="input-field px-2 py-1 text-xs"
                     >
-                      <option value="todo">To Do</option>
-                      <option value="in-progress">In Progress</option>
+                      <option value="todo">To do</option>
+                      <option value="in-progress">In progress</option>
                       <option value="review">Review</option>
                       <option value="done">Done</option>
                     </select>
                   </td>
-                  <td className="py-2.5 px-3 capitalize text-xs text-zinc-300">{task.priority}</td>
-                  <td className="py-2.5 px-3 text-xs text-zinc-400">
+                  <td className="py-3 px-3">
+                    <span className="inline-flex items-center gap-1.5 text-xs capitalize text-[var(--ink-secondary)]">
+                      <span className={`w-1.5 h-1.5 rounded-full ${priorityDotColor(task.priority)}`} />
+                      {task.priority}
+                    </span>
+                  </td>
+                  <td className="py-3 px-3 text-xs text-[var(--ink-secondary)]">
                     {task.assigneeId ? (
                       <span className="inline-flex items-center gap-2">
                         <UserAvatar user={task.assigneeId} size={20} />
                         {task.assigneeId.name}
                       </span>
                     ) : (
-                      'Unassigned'
+                      <span className="text-[var(--ink-muted)]">Unassigned</span>
                     )}
                   </td>
-                  <td className="py-2.5 px-4 text-right text-xs text-zinc-500 tabular-nums">
-                    {task.dueDate ? new Date(task.dueDate).toLocaleDateString() : '—'}
+                  <td className="py-3 px-4 text-right text-xs text-[var(--ink-muted)] tabular-nums">
+                    {task.dueDate
+                      ? new Date(task.dueDate).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                        })
+                      : '—'}
                   </td>
                 </tr>
               ))}
@@ -735,85 +762,85 @@ export function ProjectDetailsPage() {
 
       {/* Embedded GitHub View */}
       {view === 'github' && project?.githubRepo && (
-        <div className="bg-[#13141A] border border-[#22242D] rounded-lg p-4 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#22242D]">
-            <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-400 tabular-nums">
-              <span className="font-mono text-sm font-semibold text-zinc-100">
+        <div className="sheet overflow-hidden">
+          <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--ink-secondary)] tabular-nums">
+              <span className="font-mono text-sm font-semibold text-[var(--ink-primary)]">
                 {project.githubRepo.fullName}
               </span>
               <span className="inline-flex items-center gap-1">
-                <Star className="w-3.5 h-3.5 text-amber-400" /> {project.githubRepo.stars.toLocaleString()}
+                <Star className="w-3.5 h-3.5 text-[var(--warn)]" /> {project.githubRepo.stars.toLocaleString()}
               </span>
               <span className="inline-flex items-center gap-1">
-                <GitFork className="w-3.5 h-3.5" /> {project.githubRepo.forks.toLocaleString()}
+                <GitFork className="w-3.5 h-3.5 text-[var(--ink-muted)]" /> {project.githubRepo.forks.toLocaleString()}
               </span>
-              <span className="px-1.5 py-0.5 rounded bg-[#0E0F13] border border-[#22242D]">
-                {project.githubRepo.language}
-              </span>
+              <span className="text-[var(--ink-muted)]">{project.githubRepo.language}</span>
             </div>
             <button
               onClick={() => syncRepoMutation.mutate()}
               disabled={syncRepoMutation.isPending}
-              className="btn-press px-3 py-1.5 bg-[#191B22] hover:bg-[#22242D] border border-[#22242D] text-xs font-medium text-zinc-200 rounded-md inline-flex items-center gap-1.5"
+              className="btn-secondary px-3 py-1.5 text-xs inline-flex items-center gap-1.5"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${syncRepoMutation.isPending ? 'animate-spin' : ''}`} />
               Refresh
             </button>
           </div>
 
-          <div className="flex gap-1 bg-[#0E0F13] p-0.5 rounded-md border border-[#22242D] w-fit">
+          <div className="px-5 flex gap-5 border-b border-[var(--border-subtle)] bg-[var(--bg-inset)]">
             {(['issues', 'pulls', 'commits'] as const).map((t) => (
               <button
                 key={t}
                 onClick={() => setGhTab(t)}
-                className={`px-3 py-1 rounded text-xs font-medium capitalize transition-colors ${
-                  ghTab === t ? 'bg-[#22242D] text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'
+                className={`py-2.5 text-xs font-medium capitalize border-b-2 -mb-px transition-colors ${
+                  ghTab === t
+                    ? 'border-[var(--accent)] text-[var(--ink-primary)]'
+                    : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                 }`}
               >
-                {t === 'pulls' ? 'Pull Requests' : t}
+                {t === 'pulls' ? 'Pull requests' : t}
               </button>
             ))}
           </div>
 
-          <div className="divide-y divide-[#22242D] border border-[#22242D] rounded-md bg-[#0E0F13] max-h-[420px] overflow-y-auto">
+          <div className="divide-y divide-[var(--border-subtle)] max-h-[440px] overflow-y-auto">
             {ghTab === 'issues' &&
               (loadingIssues ? (
-                <p className="p-4 text-xs text-zinc-500">Fetching issues…</p>
+                <p className="p-5 text-xs text-[var(--ink-muted)]">Fetching issues…</p>
               ) : (
                 ghIssues.map((issue: any) => {
                   const alreadyLinked = linkedIssueNumbers.has(issue.number);
                   const issueHref = safeExternalUrl(issue.url);
                   return (
-                    <div key={issue.id} className="p-3 flex items-center justify-between gap-3">
+                    <div key={issue.id} className="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[var(--bg-hover)]">
                       <div className="min-w-0">
                         {issueHref ? (
                           <a
                             href={issueHref}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-[13px] font-medium text-zinc-100 hover:text-blue-400 truncate block"
+                            className="text-[13.5px] font-medium text-[var(--ink-primary)] hover:text-[var(--accent)] truncate block"
                           >
-                            <span className="font-mono text-zinc-500 mr-1.5">#{issue.number}</span>
+                            <span className="font-mono text-[var(--ink-muted)] mr-2">#{issue.number}</span>
                             {issue.title}
                           </a>
                         ) : (
-                          <span className="text-[13px] font-medium text-zinc-100 truncate block">
-                            <span className="font-mono text-zinc-500 mr-1.5">#{issue.number}</span>
+                          <span className="text-[13.5px] font-medium text-[var(--ink-primary)] truncate block">
+                            <span className="font-mono text-[var(--ink-muted)] mr-2">#{issue.number}</span>
                             {issue.title}
                           </span>
                         )}
-                        <p className="text-[11px] text-zinc-500 mt-0.5">Opened by {issue.author}</p>
+                        <p className="text-xs text-[var(--ink-muted)] mt-0.5">Opened by {issue.author}</p>
                       </div>
                       {alreadyLinked ? (
-                        <span className="px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium rounded inline-flex items-center gap-1 shrink-0">
+                        <span className="px-2.5 py-1 bg-[var(--ok-soft)] border border-[var(--ok-border)] text-[var(--ok)] text-xs font-medium rounded inline-flex items-center gap-1 shrink-0">
                           <Check className="w-3.5 h-3.5" /> Linked
                         </span>
                       ) : (
                         <button
                           onClick={() => convertIssueMutation.mutate(issue)}
-                          className="btn-press px-2.5 py-1 bg-[#191B22] hover:bg-[#22242D] border border-[#22242D] text-blue-400 text-xs font-medium rounded inline-flex items-center gap-1 shrink-0"
+                          className="btn-secondary px-2.5 py-1 text-xs inline-flex items-center gap-1 shrink-0"
                         >
-                          <PlusCircle className="w-3.5 h-3.5" /> Create task
+                          <PlusCircle className="w-3.5 h-3.5 text-[var(--accent)]" /> Create task
                         </button>
                       )}
                     </div>
@@ -823,30 +850,30 @@ export function ProjectDetailsPage() {
 
             {ghTab === 'pulls' &&
               (loadingPulls ? (
-                <p className="p-4 text-xs text-zinc-500">Fetching pull requests…</p>
+                <p className="p-5 text-xs text-[var(--ink-muted)]">Fetching pull requests…</p>
               ) : (
                 ghPulls.map((pr: any) => {
                   const prHref = safeExternalUrl(pr.url);
                   return (
-                    <div key={pr.id} className="p-3">
+                    <div key={pr.id} className="px-5 py-3.5 hover:bg-[var(--bg-hover)]">
                       {prHref ? (
                         <a
                           href={prHref}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[13px] font-medium text-zinc-100 hover:text-blue-400"
+                          className="text-[13.5px] font-medium text-[var(--ink-primary)] hover:text-[var(--accent)]"
                         >
-                          <span className="font-mono text-zinc-500 mr-1.5">#{pr.number}</span>
+                          <span className="font-mono text-[var(--ink-muted)] mr-2">#{pr.number}</span>
                           {pr.title}
                         </a>
                       ) : (
-                        <span className="text-[13px] font-medium text-zinc-100">
-                          <span className="font-mono text-zinc-500 mr-1.5">#{pr.number}</span>
+                        <span className="text-[13.5px] font-medium text-[var(--ink-primary)]">
+                          <span className="font-mono text-[var(--ink-muted)] mr-2">#{pr.number}</span>
                           {pr.title}
                         </span>
                       )}
-                      <p className="text-[11px] text-zinc-500 mt-0.5">
-                        {pr.merged ? 'Merged' : pr.state} · {pr.author}
+                      <p className="text-xs text-[var(--ink-muted)] mt-0.5 capitalize">
+                        {pr.merged ? 'Merged' : pr.state} by {pr.author}
                       </p>
                     </div>
                   );
@@ -855,30 +882,30 @@ export function ProjectDetailsPage() {
 
             {ghTab === 'commits' &&
               (loadingCommits ? (
-                <p className="p-4 text-xs text-zinc-500">Fetching commits…</p>
+                <p className="p-5 text-xs text-[var(--ink-muted)]">Fetching commits…</p>
               ) : (
                 ghCommits.map((c: any) => {
                   const commitHref = safeExternalUrl(c.url);
                   return (
-                    <div key={c.sha} className="p-3">
+                    <div key={c.sha} className="px-5 py-3.5 hover:bg-[var(--bg-hover)]">
                       {commitHref ? (
                         <a
                           href={commitHref}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[13px] font-medium text-zinc-100 hover:text-blue-400"
+                          className="text-[13.5px] font-medium text-[var(--ink-primary)] hover:text-[var(--accent)]"
                         >
-                          <span className="font-mono text-blue-400 mr-2 tabular-nums">{c.sha}</span>
+                          <span className="font-mono text-[var(--accent)] mr-2 tabular-nums">{c.sha}</span>
                           {c.message}
                         </a>
                       ) : (
-                        <span className="text-[13px] font-medium text-zinc-100">
-                          <span className="font-mono text-blue-400 mr-2 tabular-nums">{c.sha}</span>
+                        <span className="text-[13.5px] font-medium text-[var(--ink-primary)]">
+                          <span className="font-mono text-[var(--accent)] mr-2 tabular-nums">{c.sha}</span>
                           {c.message}
                         </span>
                       )}
-                      <p className="text-[11px] text-zinc-500 tabular-nums mt-0.5">
-                        {c.author} · {new Date(c.date).toLocaleDateString()}
+                      <p className="text-xs text-[var(--ink-muted)] tabular-nums mt-0.5">
+                        {c.author} on {new Date(c.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                       </p>
                     </div>
                   );
@@ -890,11 +917,21 @@ export function ProjectDetailsPage() {
 
       {/* New Task Modal */}
       {showNewTask && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-[#13141A] border border-[#22242D] rounded-lg p-5">
+        <div
+          className="fixed inset-0 z-50 bg-[var(--bg-overlay)] flex items-center justify-center p-4"
+          onClick={() => setShowNewTask(false)}
+        >
+          <div
+            className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg shadow-[var(--shadow-pop)] p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-semibold text-zinc-100">New task</h2>
-              <button onClick={() => setShowNewTask(false)} aria-label="Close modal" className="text-zinc-500 hover:text-zinc-200">
+              <h2 className="text-base font-semibold text-[var(--ink-primary)]">New task</h2>
+              <button
+                onClick={() => setShowNewTask(false)}
+                aria-label="Close modal"
+                className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -903,34 +940,40 @@ export function ProjectDetailsPage() {
                 e.preventDefault();
                 createTaskMutation.mutate();
               }}
-              className="space-y-3.5"
+              className="space-y-4"
             >
               <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1">Title</label>
+                <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">
+                  Title
+                </label>
                 <input
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Implement OAuth callback"
-                  className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100 focus:outline-none focus:border-blue-500"
+                  className="input-field w-full px-3 py-2 text-[13.5px]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1">Description</label>
+                <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">
+                  Description
+                </label>
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   rows={3}
-                  className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100 focus:outline-none focus:border-blue-500"
+                  className="input-field w-full px-3 py-2 text-[13.5px]"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">Priority</label>
+                  <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">
+                    Priority
+                  </label>
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as 'low' | 'medium' | 'high')}
-                    className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-2.5 py-2 text-xs text-zinc-100"
+                    className="input-field w-full px-2.5 py-2 text-xs"
                   >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -938,11 +981,13 @@ export function ProjectDetailsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">Assignee</label>
+                  <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">
+                    Assignee
+                  </label>
                   <select
                     value={assigneeId}
                     onChange={(e) => setAssigneeId(e.target.value)}
-                    className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-2.5 py-2 text-xs text-zinc-100"
+                    className="input-field w-full px-2.5 py-2 text-xs"
                   >
                     <option value="">Unassigned</option>
                     {members.map((m) => {
@@ -956,34 +1001,40 @@ export function ProjectDetailsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">Due date</label>
+                  <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">
+                    Due date
+                  </label>
                   <input
                     type="date"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
-                    className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-2 py-2 text-xs text-zinc-100"
+                    className="input-field w-full px-2 py-2 text-xs"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1">Labels</label>
-                <div className="flex flex-wrap gap-1.5 mb-2">
-                  {newTaskLabels.map((lbl) => (
-                    <span
-                      key={lbl}
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded border ${getLabelStyle(lbl)}`}
-                    >
-                      {lbl}
-                      <button
-                        type="button"
-                        onClick={() => setNewTaskLabels((prev) => prev.filter((item) => item !== lbl))}
-                        aria-label={`Remove label ${lbl}`}
+                <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">
+                  Labels
+                </label>
+                {newTaskLabels.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 mb-2">
+                    {newTaskLabels.map((lbl) => (
+                      <span
+                        key={lbl}
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded border ${getLabelStyle(lbl)}`}
                       >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </span>
-                  ))}
-                </div>
+                        {lbl}
+                        <button
+                          type="button"
+                          onClick={() => setNewTaskLabels((prev) => prev.filter((item) => item !== lbl))}
+                          aria-label={`Remove label ${lbl}`}
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
                 <div className="flex gap-2">
                   <input
                     value={newTaskLabelInput}
@@ -996,23 +1047,23 @@ export function ProjectDetailsPage() {
                     }}
                     maxLength={24}
                     placeholder="Add label and press Enter"
-                    className="flex-1 bg-[#09090B] border border-[#22242D] rounded-md px-3 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-blue-500"
+                    className="input-field flex-1 px-3 py-1.5 text-xs"
                   />
                   <button
                     type="button"
                     onClick={() => addLabelToNewTask(newTaskLabelInput)}
-                    className="px-2.5 py-1.5 bg-[#191B22] hover:bg-[#22242D] border border-[#22242D] rounded-md text-xs text-zinc-200"
+                    className="btn-secondary px-3 py-1.5 text-xs"
                   >
                     Add
                   </button>
                 </div>
-                <div className="flex flex-wrap gap-1 mt-2">
+                <div className="flex flex-wrap gap-1.5 mt-2">
                   {PRESET_LABELS.filter((p) => !newTaskLabels.includes(p)).map((preset) => (
                     <button
                       key={preset}
                       type="button"
                       onClick={() => addLabelToNewTask(preset)}
-                      className="px-1.5 py-0.5 text-[10px] text-zinc-400 hover:text-zinc-100 bg-[#09090B] border border-[#22242D] rounded"
+                      className="px-2 py-0.5 text-[10.5px] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] bg-[var(--bg-inset)] border border-[var(--border-subtle)] rounded"
                     >
                       + {preset}
                     </button>
@@ -1020,13 +1071,14 @@ export function ProjectDetailsPage() {
                 </div>
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setShowNewTask(false)} className="px-3 py-1.5 text-xs text-zinc-400">
+                <button
+                  type="button"
+                  onClick={() => setShowNewTask(false)}
+                  className="btn-secondary px-3.5 py-2 text-xs"
+                >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  className="btn-press px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-md"
-                >
+                <button type="submit" className="btn-primary px-4 py-2 text-xs">
                   Create task
                 </button>
               </div>
@@ -1035,304 +1087,336 @@ export function ProjectDetailsPage() {
         </div>
       )}
 
-      {/* Task Details Modal */}
+      {/* Right Slide-Over Task Detail Drawer */}
       {selectedTask && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-[#13141A] border border-[#22242D] rounded-lg p-5 max-h-[85vh] overflow-y-auto">
-            <div className="flex items-start justify-between gap-3 mb-3">
-              <div>
-                <h2 className="text-base font-semibold text-zinc-100">{selectedTask.title}</h2>
+        <div
+          className="fixed inset-0 z-50 bg-[var(--bg-overlay)] flex justify-end"
+          onClick={() => setSelectedTask(null)}
+        >
+          <div
+            role="dialog"
+            aria-label={selectedTask.title}
+            className="w-full max-w-lg bg-[var(--bg-surface)] border-l border-[var(--border-subtle)] shadow-[var(--shadow-pop)] h-full flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-6 py-4 border-b border-[var(--border-subtle)] flex items-start justify-between gap-3 shrink-0">
+              <div className="min-w-0">
+                <h2 className="text-[17px] font-semibold text-[var(--ink-primary)] leading-snug">
+                  {selectedTask.title}
+                </h2>
                 {safeExternalUrl(selectedTask.githubIssueUrl) && (
                   <a
                     href={safeExternalUrl(selectedTask.githubIssueUrl)!}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-mono text-blue-400 hover:underline mt-1"
+                    className="inline-flex items-center gap-1 text-xs font-mono text-[var(--accent)] hover:underline mt-1"
                   >
                     GitHub issue #{selectedTask.githubIssueNumber} <ExternalLink className="w-3 h-3" />
                   </a>
                 )}
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1 shrink-0">
                 <button
                   onClick={() => deleteTaskMutation.mutate(selectedTask._id)}
-                  className="p-1.5 text-zinc-500 hover:text-rose-400 rounded hover:bg-[#191B22]"
+                  className="p-1.5 text-[var(--ink-muted)] hover:text-[var(--danger)] rounded hover:bg-[var(--bg-hover)]"
                   title="Delete task"
+                  aria-label="Delete task"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
-                <button onClick={() => setSelectedTask(null)} aria-label="Close modal" className="p-1.5 text-zinc-500 hover:text-zinc-200">
+                <button
+                  onClick={() => setSelectedTask(null)}
+                  aria-label="Close drawer"
+                  className="p-1.5 text-[var(--ink-muted)] hover:text-[var(--ink-primary)] rounded hover:bg-[var(--bg-hover)]"
+                >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
-              <div>
-                <label className="block text-[11px] text-zinc-500 mb-1">Status</label>
-                <select
-                  value={selectedTask.status}
-                  onChange={(e) =>
-                    moveTaskMutation.mutate({
-                      taskId: selectedTask._id,
-                      status: e.target.value as Task['status'],
-                    })
-                  }
-                  className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-2 py-1 text-xs text-zinc-200"
-                >
-                  <option value="todo">To Do</option>
-                  <option value="in-progress">In Progress</option>
-                  <option value="review">Review</option>
-                  <option value="done">Done</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] text-zinc-500 mb-1">Priority</label>
-                <select
-                  value={selectedTask.priority}
-                  onChange={(e) =>
-                    updateTaskMutation.mutate({
-                      taskId: selectedTask._id,
-                      payload: { priority: e.target.value },
-                    })
-                  }
-                  className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-2 py-1 text-xs text-zinc-200"
-                >
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] text-zinc-500 mb-1">Assignee</label>
-                <select
-                  value={(selectedTask.assigneeId as any)?._id || selectedTask.assigneeId?.id || ''}
-                  onChange={(e) =>
-                    updateTaskMutation.mutate({
-                      taskId: selectedTask._id,
-                      payload: { assigneeId: e.target.value || null },
-                    })
-                  }
-                  className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-2 py-1 text-xs text-zinc-200"
-                >
-                  <option value="">Unassigned</option>
-                  {members.map((m) => {
-                    const uid = m._id || m.id;
-                    return (
-                      <option key={uid} value={uid}>
-                        {m.name}
-                      </option>
-                    );
-                  })}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] text-zinc-500 mb-1">Due date</label>
-                <input
-                  type="date"
-                  value={selectedTask.dueDate ? selectedTask.dueDate.slice(0, 10) : ''}
-                  onChange={(e) =>
-                    updateTaskMutation.mutate({
-                      taskId: selectedTask._id,
-                      payload: { dueDate: e.target.value || null },
-                    })
-                  }
-                  className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-2 py-1 text-xs text-zinc-200"
-                />
-              </div>
-            </div>
-
-            <p className="text-[13px] text-zinc-300 leading-relaxed mb-4">
-              {selectedTask.description || 'No description provided.'}
-            </p>
-
-            {/* Labels Editor */}
-            <div className="border-t border-[#22242D] pt-3.5 mb-4">
-              <h3 className="text-xs font-medium text-zinc-400 inline-flex items-center gap-1.5 mb-2.5">
-                <Tag className="w-3.5 h-3.5" /> Labels
-              </h3>
-              <div className="flex flex-wrap gap-1.5 mb-2">
-                {(selectedTask.labels || []).map((lbl) => (
-                  <span
-                    key={lbl}
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded border ${getLabelStyle(lbl)}`}
+            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-medium text-[var(--ink-muted)] mb-1">
+                    Status
+                  </label>
+                  <select
+                    value={selectedTask.status}
+                    onChange={(e) =>
+                      moveTaskMutation.mutate({
+                        taskId: selectedTask._id,
+                        status: e.target.value as Task['status'],
+                      })
+                    }
+                    className="input-field w-full px-2 py-1.5 text-xs"
                   >
-                    {lbl}
-                    <button
-                      type="button"
-                      onClick={() => removeLabelFromSelected(lbl)}
-                      aria-label={`Remove label ${lbl}`}
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </span>
-                ))}
-              </div>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  addLabelToSelected(detailLabelInput);
-                }}
-                className="flex gap-2"
-              >
-                <input
-                  value={detailLabelInput}
-                  onChange={(e) => setDetailLabelInput(e.target.value)}
-                  maxLength={24}
-                  placeholder="Add label…"
-                  className="flex-1 bg-[#09090B] border border-[#22242D] rounded-md px-2.5 py-1 text-xs text-zinc-100 focus:outline-none focus:border-blue-500"
-                />
-                <button
-                  type="submit"
-                  className="px-2.5 py-1 bg-[#191B22] hover:bg-[#22242D] border border-[#22242D] rounded-md text-xs text-zinc-200"
-                >
-                  Add
-                </button>
-              </form>
-              <div className="flex flex-wrap gap-1 mt-2">
-                {PRESET_LABELS.filter((p) => !(selectedTask.labels || []).includes(p)).map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => addLabelToSelected(preset)}
-                    className="px-1.5 py-0.5 text-[10px] text-zinc-400 hover:text-zinc-100 bg-[#09090B] border border-[#22242D] rounded"
-                  >
-                    + {preset}
-                  </button>
-                ))}
-              </div>
-            </div>
+                    <option value="todo">To do</option>
+                    <option value="in-progress">In progress</option>
+                    <option value="review">Review</option>
+                    <option value="done">Done</option>
+                  </select>
+                </div>
 
-            {/* Subtasks Checklist */}
-            <div className="border-t border-[#22242D] pt-3.5 mb-4">
-              {(() => {
-                const list = selectedTask.subtasks || [];
-                const doneCount = list.filter((s) => s.completed).length;
-                const pct = list.length > 0 ? Math.round((doneCount / list.length) * 100) : 0;
-                return (
-                  <>
-                    <div className="flex items-center justify-between mb-2">
-                      <h3 className="text-xs font-medium text-zinc-400 inline-flex items-center gap-1.5">
-                        <CheckSquare className="w-3.5 h-3.5" /> Subtasks
-                      </h3>
-                      {list.length > 0 && (
-                        <span className="text-[11px] text-zinc-500 tabular-nums">
-                          {doneCount}/{list.length} ({pct}%)
-                        </span>
-                      )}
-                    </div>
-                    {list.length > 0 && (
-                      <div className="h-1.5 bg-[#09090B] rounded-full overflow-hidden mb-3">
-                        <div
-                          className="h-full bg-emerald-500 transition-all duration-200"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    )}
-                    <div className="space-y-1.5 mb-2.5">
-                      {list.map((sub, idx) => (
-                        <div
-                          key={sub._id || `${sub.title}-${idx}`}
-                          className="group flex items-center justify-between gap-2 bg-[#0E0F13] border border-[#22242D] rounded-md px-2.5 py-1.5"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => toggleSubtaskOnSelected(idx)}
-                            className="flex items-center gap-2 min-w-0 text-left flex-1"
-                          >
-                            {sub.completed ? (
-                              <CheckSquare className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                            ) : (
-                              <Square className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
-                            )}
-                            <span
-                              className={`text-xs truncate ${
-                                sub.completed ? 'line-through text-zinc-500' : 'text-zinc-200'
-                              }`}
-                            >
-                              {sub.title}
-                            </span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => deleteSubtaskFromSelected(idx)}
-                            aria-label="Delete subtask"
-                            className="text-zinc-600 hover:text-rose-400 p-0.5 shrink-0"
-                          >
-                            <X className="w-3 h-3" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        addSubtaskToSelected();
-                      }}
-                      className="flex gap-2"
-                    >
-                      <input
-                        value={newSubtaskTitle}
-                        onChange={(e) => setNewSubtaskTitle(e.target.value)}
-                        maxLength={140}
-                        placeholder="Add a subtask…"
-                        className="flex-1 bg-[#09090B] border border-[#22242D] rounded-md px-2.5 py-1 text-xs text-zinc-100 focus:outline-none focus:border-blue-500"
-                      />
-                      <button
-                        type="submit"
-                        className="px-2.5 py-1 bg-[#191B22] hover:bg-[#22242D] border border-[#22242D] rounded-md text-xs text-zinc-200"
+                <div>
+                  <label className="block text-[11px] font-medium text-[var(--ink-muted)] mb-1">
+                    Priority
+                  </label>
+                  <select
+                    value={selectedTask.priority}
+                    onChange={(e) =>
+                      updateTaskMutation.mutate({
+                        taskId: selectedTask._id,
+                        payload: { priority: e.target.value },
+                      })
+                    }
+                    className="input-field w-full px-2 py-1.5 text-xs"
+                  >
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-[var(--ink-muted)] mb-1">
+                    Assignee
+                  </label>
+                  <select
+                    value={(selectedTask.assigneeId as any)?._id || selectedTask.assigneeId?.id || ''}
+                    onChange={(e) =>
+                      updateTaskMutation.mutate({
+                        taskId: selectedTask._id,
+                        payload: { assigneeId: e.target.value || null },
+                      })
+                    }
+                    className="input-field w-full px-2 py-1.5 text-xs"
+                  >
+                    <option value="">Unassigned</option>
+                    {members.map((m) => {
+                      const uid = m._id || m.id;
+                      return (
+                        <option key={uid} value={uid}>
+                          {m.name}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-[var(--ink-muted)] mb-1">
+                    Due date
+                  </label>
+                  <input
+                    type="date"
+                    value={selectedTask.dueDate ? selectedTask.dueDate.slice(0, 10) : ''}
+                    onChange={(e) =>
+                      updateTaskMutation.mutate({
+                        taskId: selectedTask._id,
+                        payload: { dueDate: e.target.value || null },
+                      })
+                    }
+                    className="input-field w-full px-2 py-1.5 text-xs"
+                  />
+                </div>
+              </div>
+
+              <p className="text-[13.5px] text-[var(--ink-secondary)] leading-relaxed">
+                {selectedTask.description || 'No description provided.'}
+              </p>
+
+              {/* Labels */}
+              <div className="border-t border-[var(--border-subtle)] pt-5">
+                <h3 className="text-xs font-semibold text-[var(--ink-secondary)] inline-flex items-center gap-1.5 mb-2.5">
+                  <Tag className="w-3.5 h-3.5" /> Labels
+                </h3>
+                {(selectedTask.labels || []).length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 mb-2.5">
+                    {(selectedTask.labels || []).map((lbl) => (
+                      <span
+                        key={lbl}
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded border ${getLabelStyle(lbl)}`}
                       >
-                        Add
-                      </button>
-                    </form>
-                  </>
-                );
-              })()}
-            </div>
-
-            <div className="border-t border-[#22242D] pt-4">
-              <h3 className="text-xs font-medium text-zinc-400 inline-flex items-center gap-1.5 mb-3">
-                <MessageSquare className="w-3.5 h-3.5" /> Comments
-              </h3>
-
-              <div className="space-y-2 mb-3.5">
-                {(taskDetails?.comments || []).map((c: any) => (
-                  <div key={c._id} className="bg-[#0E0F13] border border-[#22242D] rounded-md p-2.5">
-                    <div className="flex items-center justify-between text-[11px] text-zinc-500 mb-1">
-                      <span className="inline-flex items-center gap-1.5 font-medium text-zinc-300">
-                        <UserAvatar user={c.userId} size={18} />
-                        {c.userId?.name || 'User'}
+                        {lbl}
+                        <button
+                          type="button"
+                          onClick={() => removeLabelFromSelected(lbl)}
+                          aria-label={`Remove label ${lbl}`}
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
                       </span>
-                      <span className="tabular-nums">{new Date(c.createdAt).toLocaleDateString()}</span>
-                    </div>
-                    <p className="text-xs text-zinc-300">{c.content}</p>
+                    ))}
                   </div>
-                ))}
+                )}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    addLabelToSelected(detailLabelInput);
+                  }}
+                  className="flex gap-2"
+                >
+                  <input
+                    value={detailLabelInput}
+                    onChange={(e) => setDetailLabelInput(e.target.value)}
+                    maxLength={24}
+                    placeholder="Add label…"
+                    className="input-field flex-1 px-2.5 py-1.5 text-xs"
+                  />
+                  <button type="submit" className="btn-secondary px-3 py-1.5 text-xs">
+                    Add
+                  </button>
+                </form>
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {PRESET_LABELS.filter((p) => !(selectedTask.labels || []).includes(p)).map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => addLabelToSelected(preset)}
+                      className="px-2 py-0.5 text-[10.5px] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] bg-[var(--bg-inset)] border border-[var(--border-subtle)] rounded"
+                    >
+                      + {preset}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (commentText.trim()) addCommentMutation.mutate();
-                }}
-                className="flex gap-2"
-              >
-                <input
-                  value={commentText}
-                  onChange={(e) => setCommentText(e.target.value)}
-                  placeholder="Write a comment…"
-                  className="flex-1 bg-[#09090B] border border-[#22242D] rounded-md px-3 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-blue-500"
-                />
-                <button
-                  type="submit"
-                  className="btn-press px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-md"
+              {/* Subtasks */}
+              <div className="border-t border-[var(--border-subtle)] pt-5">
+                {(() => {
+                  const list = selectedTask.subtasks || [];
+                  const doneCount = list.filter((s) => s.completed).length;
+                  const pct = list.length > 0 ? Math.round((doneCount / list.length) * 100) : 0;
+                  return (
+                    <>
+                      <div className="flex items-center justify-between mb-2">
+                        <h3 className="text-xs font-semibold text-[var(--ink-secondary)] inline-flex items-center gap-1.5">
+                          <CheckSquare className="w-3.5 h-3.5" /> Subtasks
+                        </h3>
+                        {list.length > 0 && (
+                          <span className="text-xs text-[var(--ink-muted)] tabular-nums">
+                            {doneCount}/{list.length} ({pct}%)
+                          </span>
+                        )}
+                      </div>
+                      {list.length > 0 && (
+                        <div className="h-1.5 bg-[var(--bg-shell)] rounded-full overflow-hidden mb-3">
+                          <div
+                            className="h-full bg-[var(--accent)] transition-all duration-200"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      )}
+                      <div className="space-y-1.5 mb-2.5">
+                        {list.map((sub, idx) => (
+                          <div
+                            key={sub._id || `${sub.title}-${idx}`}
+                            className="flex items-center justify-between gap-2 bg-[var(--bg-inset)] border border-[var(--border-subtle)] rounded-md px-3 py-2"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => toggleSubtaskOnSelected(idx)}
+                              className="flex items-center gap-2 min-w-0 text-left flex-1"
+                            >
+                              {sub.completed ? (
+                                <CheckSquare className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
+                              ) : (
+                                <Square className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
+                              )}
+                              <span
+                                className={`text-[12.5px] truncate ${
+                                  sub.completed
+                                    ? 'line-through text-[var(--ink-muted)]'
+                                    : 'text-[var(--ink-primary)]'
+                                }`}
+                              >
+                                {sub.title}
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteSubtaskFromSelected(idx)}
+                              aria-label="Delete subtask"
+                              className="text-[var(--ink-muted)] hover:text-[var(--danger)] p-0.5 shrink-0"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          addSubtaskToSelected();
+                        }}
+                        className="flex gap-2"
+                      >
+                        <input
+                          value={newSubtaskTitle}
+                          onChange={(e) => setNewSubtaskTitle(e.target.value)}
+                          maxLength={140}
+                          placeholder="Add a subtask…"
+                          className="input-field flex-1 px-2.5 py-1.5 text-xs"
+                        />
+                        <button type="submit" className="btn-secondary px-3 py-1.5 text-xs">
+                          Add
+                        </button>
+                      </form>
+                    </>
+                  );
+                })()}
+              </div>
+
+              {/* Comments */}
+              <div className="border-t border-[var(--border-subtle)] pt-5">
+                <h3 className="text-xs font-semibold text-[var(--ink-secondary)] inline-flex items-center gap-1.5 mb-3">
+                  <MessageSquare className="w-3.5 h-3.5" /> Comments
+                </h3>
+                <div className="space-y-2.5 mb-4">
+                  {(taskDetails?.comments || []).map((c: any) => (
+                    <div
+                      key={c._id}
+                      className="bg-[var(--bg-inset)] border border-[var(--border-subtle)] rounded-md p-3"
+                    >
+                      <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] mb-1">
+                        <span className="inline-flex items-center gap-2 font-medium text-[var(--ink-primary)]">
+                          <UserAvatar user={c.userId} size={18} />
+                          {c.userId?.name || 'User'}
+                        </span>
+                        <span className="tabular-nums text-[11px]">
+                          {new Date(c.createdAt).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                          })}
+                        </span>
+                      </div>
+                      <p className="text-[12.5px] text-[var(--ink-secondary)] leading-relaxed">
+                        {c.content}
+                      </p>
+                    </div>
+                  ))}
+                  {(taskDetails?.comments || []).length === 0 && (
+                    <p className="text-xs text-[var(--ink-muted)]">No comments yet.</p>
+                  )}
+                </div>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (commentText.trim()) addCommentMutation.mutate();
+                  }}
+                  className="flex gap-2"
                 >
-                  Post
-                </button>
-              </form>
+                  <input
+                    value={commentText}
+                    onChange={(e) => setCommentText(e.target.value)}
+                    placeholder="Write a comment…"
+                    className="input-field flex-1 px-3 py-2 text-xs"
+                  />
+                  <button type="submit" className="btn-primary px-3.5 py-2 text-xs">
+                    Post
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
         </div>

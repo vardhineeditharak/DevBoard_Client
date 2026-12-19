@@ -12,9 +12,12 @@ import {
   LogOut,
   Menu,
   X,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useWorkspace } from '../context/WorkspaceContext';
+import { useTheme } from '../context/ThemeContext';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { DevBoardLogo } from '../components/DevBoardLogo';
@@ -25,7 +28,7 @@ import type { Workspace } from '../types';
 
 const navItems = [
   { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/tasks', label: 'My Tasks', icon: CheckCircle2, badge: true },
+  { to: '/tasks', label: 'My tasks', icon: CheckCircle2, badge: true },
   { to: '/projects', label: 'Projects', icon: FolderKanban },
   { to: '/workspaces', label: 'Workspaces', icon: Users },
   { to: '/github', label: 'GitHub', icon: GitBranch },
@@ -35,9 +38,9 @@ const navItems = [
 
 const ROUTE_TITLES: Record<string, string> = {
   '/': 'Overview',
-  '/tasks': 'My Tasks',
+  '/tasks': 'My tasks',
   '/projects': 'Projects',
-  '/workspaces': 'Workspaces & Access',
+  '/workspaces': 'Workspaces',
   '/github': 'GitHub',
   '/analytics': 'Analytics',
   '/settings': 'Settings',
@@ -46,6 +49,7 @@ const ROUTE_TITLES: Record<string, string> = {
 export function AppLayout() {
   const { user, logout } = useAuth();
   const { activeWorkspaceId, setActiveWorkspaceId } = useWorkspace();
+  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -84,7 +88,7 @@ export function AppLayout() {
   const activeWorkspace = workspaces.find((w) => w._id === activeWorkspaceId);
   const routeLabel =
     ROUTE_TITLES[location.pathname] ||
-    (location.pathname.startsWith('/projects/') ? 'Project Board' : 'Workspace');
+    (location.pathname.startsWith('/projects/') ? 'Project board' : 'Workspace');
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -108,32 +112,32 @@ export function AppLayout() {
   }, []);
 
   return (
-    <div className="flex h-screen bg-[#0A0A0C] text-[#EDEDEF] overflow-hidden">
+    <div className="flex h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] overflow-hidden">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-3 focus:py-1.5 focus:bg-blue-600 focus:text-white focus:text-xs focus:font-medium focus:rounded-md"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-3 focus:py-1.5 focus:bg-[var(--ink-primary)] focus:text-[var(--ink-inverse)] focus:text-xs focus:font-medium focus:rounded-md"
       >
         Skip to main content
       </a>
 
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-30 bg-black/75 lg:hidden"
+          className="fixed inset-0 z-30 bg-[var(--bg-overlay)] lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
 
-      {/* Sidebar */}
+      {/* Recessed Tonal Sidebar Rail */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#0E0E11] border-r border-[#1F1F25] flex flex-col justify-between transition-transform duration-150 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-[236px] bg-[var(--bg-shell)] border-r border-[var(--border-subtle)] flex flex-col justify-between transition-transform duration-150 lg:static lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div>
-          <div className="h-14 px-5 flex items-center justify-between border-b border-[#1F1F25]">
+          <div className="h-14 px-4 flex items-center justify-between">
             <DevBoardLogo size="md" />
             <button
-              className="lg:hidden p-1.5 text-zinc-400 hover:text-zinc-100"
+              className="lg:hidden p-1.5 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation"
             >
@@ -141,17 +145,16 @@ export function AppLayout() {
             </button>
           </div>
 
-          {/* Workspace Switcher */}
-          <div className="px-3 pt-4 pb-2">
-            <label htmlFor="ws-switcher" className="block px-1.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-              Workspace
+          <div className="px-3 pb-3 border-b border-[var(--border-subtle)]">
+            <label htmlFor="ws-switcher" className="sr-only">
+              Active workspace
             </label>
             <select
               id="ws-switcher"
               value={activeWorkspaceId}
               onChange={(e) => setActiveWorkspaceId(e.target.value)}
               disabled={workspaces.length === 0}
-              className="w-full bg-[#121216] border border-[#1F1F25] hover:border-[#2C2C35] rounded-md px-3 py-2 text-[13px] font-medium text-zinc-200 focus:outline-none"
+              className="w-full input-field px-2.5 py-2 text-[13px] font-medium cursor-pointer"
             >
               {loadingWorkspaces ? (
                 <option value="">Loading…</option>
@@ -167,7 +170,7 @@ export function AppLayout() {
             </select>
           </div>
 
-          <nav className="px-3 py-2 space-y-1" aria-label="Primary">
+          <nav className="px-2.5 py-3 space-y-0.5" aria-label="Primary">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -177,26 +180,35 @@ export function AppLayout() {
                   end={item.end}
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
-                    `group flex items-center justify-between px-3 py-2 rounded-md text-sm font-medium transition-colors duration-100 ${
+                    `relative group flex items-center justify-between px-3 py-2 rounded-md text-[13.5px] font-medium transition-colors duration-100 ${
                       isActive
-                        ? 'bg-[#18181D] text-white'
-                        : 'text-zinc-400 hover:text-zinc-200 hover:bg-[#141418]'
+                        ? 'bg-[var(--bg-active)] text-[var(--ink-primary)] shadow-[0_1px_2px_rgba(17,19,24,0.06)] dark:shadow-none'
+                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface)]/55'
                     }`
                   }
                 >
                   {({ isActive }) => (
                     <>
-                      <div className="flex items-center gap-3">
+                      {isActive && (
+                        <span
+                          className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[var(--accent)]"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <div className="flex items-center gap-2.5">
                         <Icon
-                          className={`w-4 h-4 shrink-0 ${
-                            isActive ? 'text-blue-400' : 'text-zinc-500 group-hover:text-zinc-300'
+                          className={`w-[16px] h-[16px] shrink-0 ${
+                            isActive
+                              ? 'text-[var(--accent)]'
+                              : 'text-[var(--ink-muted)] group-hover:text-[var(--ink-secondary)]'
                           }`}
+                          strokeWidth={1.75}
                           aria-hidden="true"
                         />
                         <span>{item.label}</span>
                       </div>
                       {item.badge && pendingCount > 0 && (
-                        <span className="px-2 py-0.5 text-[11px] tabular-nums rounded-full bg-[#1F1F25] text-zinc-300 font-medium">
+                        <span className="text-[11px] tabular-nums text-[var(--ink-muted)] font-medium">
                           {pendingCount}
                         </span>
                       )}
@@ -208,16 +220,35 @@ export function AppLayout() {
           </nav>
         </div>
 
-        {/* User Footer */}
-        <div className="p-3 border-t border-[#1F1F25]">
-          <div className="flex items-center justify-between px-2.5 py-2 rounded-md hover:bg-[#141418] transition-colors">
-            <div className="flex items-center gap-3 min-w-0">
-              <UserAvatar user={user} size={32} animate />
+        {/* Footer: Theme Toggle + User */}
+        <div className="p-3 border-t border-[var(--border-subtle)] space-y-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="btn-press w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface)]/70 transition-colors"
+            aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          >
+            <span className="inline-flex items-center gap-2">
+              {theme === 'light' ? (
+                <Moon className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
+              ) : (
+                <Sun className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
+              )}
+              {theme === 'light' ? 'Carbon dark' : 'Drafting paper'}
+            </span>
+            <span className="text-[11px] text-[var(--ink-muted)]">
+              {theme === 'light' ? 'Light' : 'Dark'}
+            </span>
+          </button>
+
+          <div className="flex items-center justify-between px-2 py-1.5 rounded-md">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <UserAvatar user={user} size={30} animate />
               <div className="min-w-0">
-                <p className="text-[13px] font-medium text-zinc-200 truncate">
+                <p className="text-[13px] font-medium text-[var(--ink-primary)] truncate leading-tight">
                   {user?.name || 'Developer'}
                 </p>
-                <p className="text-xs text-zinc-500 truncate">
+                <p className="text-[11px] text-[var(--ink-muted)] truncate leading-tight mt-0.5">
                   {user?.roleTitle || 'Engineer'}
                 </p>
               </div>
@@ -226,9 +257,9 @@ export function AppLayout() {
               onClick={logout}
               title="Sign out"
               aria-label="Sign out"
-              className="btn-press p-1.5 text-zinc-500 hover:text-rose-400 rounded hover:bg-[#1C1C22]"
+              className="btn-press p-1.5 text-[var(--ink-muted)] hover:text-[var(--danger)] rounded-md hover:bg-[var(--bg-surface)]"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-4 h-4" strokeWidth={1.75} />
             </button>
           </div>
         </div>
@@ -236,21 +267,21 @@ export function AppLayout() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <header className="h-14 px-4 lg:px-8 border-b border-[#1F1F25] bg-[#0A0A0C] flex items-center justify-between gap-4 shrink-0">
+        <header className="h-14 px-5 lg:px-9 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
-              className="lg:hidden p-1.5 text-zinc-400 hover:text-zinc-100 rounded-md hover:bg-[#141418]"
+              className="lg:hidden p-1.5 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] rounded-md hover:bg-[var(--bg-hover)]"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2 text-[13px] min-w-0">
-              <span className="text-zinc-500 truncate hidden sm:inline">
+              <span className="text-[var(--ink-muted)] truncate hidden sm:inline">
                 {activeWorkspace?.name || 'Workspace'}
               </span>
-              <span className="text-zinc-700 hidden sm:inline">/</span>
-              <span className="font-medium text-zinc-200 truncate">{routeLabel}</span>
+              <span className="text-[var(--border-strong)] hidden sm:inline">/</span>
+              <span className="font-medium text-[var(--ink-primary)] truncate">{routeLabel}</span>
             </div>
           </div>
 
@@ -258,14 +289,14 @@ export function AppLayout() {
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className="btn-press inline-flex items-center justify-between gap-4 px-3 py-1.5 bg-[#121216] hover:bg-[#18181D] border border-[#1F1F25] rounded-md text-[13px] text-zinc-500 hover:text-zinc-300 w-40 sm:w-64 lg:w-72"
+              className="btn-secondary inline-flex items-center justify-between gap-4 px-3 py-1.5 text-[13px] text-[var(--ink-muted)] w-36 sm:w-60 lg:w-68"
               title="Search or jump (Ctrl+K)"
             >
               <span className="inline-flex items-center gap-2 truncate">
-                <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">Search or jump…</span>
+                <Search className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate font-normal">Search…</span>
               </span>
-              <kbd className="hidden sm:inline-block text-[11px] font-mono text-zinc-500 border border-[#272730] rounded px-1.5 py-0.5">
+              <kbd className="hidden sm:inline-block text-[10px] font-mono text-[var(--ink-muted)] border border-[var(--border-subtle)] bg-[var(--bg-inset)] rounded px-1.5 py-0.5">
                 Ctrl K
               </kbd>
             </button>
@@ -273,7 +304,7 @@ export function AppLayout() {
           </div>
         </header>
 
-        <main id="main-content" className="flex-1 overflow-y-auto p-5 lg:p-8">
+        <main id="main-content" className="flex-1 overflow-y-auto px-5 py-7 lg:px-10 lg:py-9">
           <Outlet />
         </main>
       </div>

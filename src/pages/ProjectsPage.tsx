@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Star, GitFork, FolderKanban, Trash2, X } from 'lucide-react';
+import { Plus, Star, GitFork, FolderKanban, Trash2, X, LayoutGrid, List } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../lib/api';
+import { getSafeErrorMessage } from '../lib/errors';
 import { useWorkspace } from '../context/WorkspaceContext';
 import type { Project, Workspace } from '../types';
 
@@ -13,6 +14,7 @@ export function ProjectsPage() {
   const { activeWorkspaceId } = useWorkspace();
   const [statusFilter, setStatusFilter] = useState('all');
   const [search, setSearch] = useState(searchParams.get('search') || '');
+  const [layout, setLayout] = useState<'table' | 'grid'>('table');
   const [showModal, setShowModal] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -68,7 +70,7 @@ export function ProjectsPage() {
       setName('');
       setDescription('');
     },
-    onError: (err: any) => toast.error(err.response?.data?.message || err.message),
+    onError: (err) => toast.error(getSafeErrorMessage(err, 'Failed to create project')),
   });
 
   const deleteMutation = useMutation({
@@ -79,110 +81,228 @@ export function ProjectsPage() {
       queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
       queryClient.invalidateQueries({ queryKey: ['github-repos'] });
     },
-    onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to delete project'),
+    onError: (err) => toast.error(getSafeErrorMessage(err, 'Failed to delete project')),
   });
 
   return (
-    <div className="space-y-5 max-w-7xl mx-auto">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold text-white tracking-[-0.02em]">Projects</h1>
+    <div className="space-y-6 max-w-6xl mx-auto">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[30px] font-semibold tracking-[-0.03em] leading-[1.1] text-[var(--ink-primary)]">
+            Projects
+          </h1>
+          <p className="text-[13.5px] text-[var(--ink-muted)] mt-1.5">
+            Track project health, task completion, and linked GitHub repositories.
+          </p>
+        </div>
         <button
           onClick={() => setShowModal(true)}
-          className="btn-press px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-[13px] font-medium rounded-md inline-flex items-center gap-2"
+          className="btn-primary px-4 py-2 text-[13px] inline-flex items-center gap-2"
         >
           <Plus className="w-4 h-4" />
           New project
         </button>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3">
-        <input
-          type="text"
-          aria-label="Filter projects"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Filter by name or description…"
-          className="bg-[#121216] border border-[#1F1F25] rounded-md px-3.5 py-2 text-sm text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-blue-500 w-full sm:w-72"
-        />
-        <div className="flex items-center gap-1 bg-[#121216] p-1 rounded-md border border-[#1F1F25] overflow-x-auto max-w-full">
+      {/* Underline Filter Bar + Layout Switch */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-3">
+        <div className="flex items-center gap-5 overflow-x-auto max-w-full">
           {['all', 'active', 'planning', 'completed'].map((s) => (
             <button
               key={s}
               onClick={() => setStatusFilter(s)}
-              className={`px-3 py-1 text-xs font-medium rounded capitalize transition-colors ${
-                statusFilter === s ? 'bg-[#22242D] text-zinc-100' : 'text-zinc-500 hover:text-zinc-200'
+              className={`pb-3 -mb-[13px] text-[13px] font-medium capitalize border-b-2 whitespace-nowrap transition-colors ${
+                statusFilter === s
+                  ? 'border-[var(--accent)] text-[var(--ink-primary)]'
+                  : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
               }`}
             >
               {s}
             </button>
           ))}
         </div>
+
+        <div className="flex items-center gap-2.5 w-full sm:w-auto">
+          <input
+            type="text"
+            aria-label="Filter projects"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Filter projects…"
+            className="input-field px-3 py-1.5 text-[13px] flex-1 sm:w-56"
+          />
+          <div className="flex items-center border border-[var(--border-subtle)] rounded-md bg-[var(--bg-surface)] p-0.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setLayout('table')}
+              aria-label="Table view"
+              className={`p-1.5 rounded ${
+                layout === 'table'
+                  ? 'bg-[var(--bg-shell)] text-[var(--ink-primary)]'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+              }`}
+            >
+              <List className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setLayout('grid')}
+              aria-label="Grid view"
+              className={`p-1.5 rounded ${
+                layout === 'grid'
+                  ? 'bg-[var(--bg-shell)] text-[var(--ink-primary)]'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-40 bg-[#13141A] rounded-lg border border-[#22242D] animate-pulse" />
-          ))}
-        </div>
+        <div className="h-56 sheet animate-pulse" />
       ) : projects.length === 0 ? (
-        <div className="bg-[#13141A] border border-dashed border-[#2A2D39] rounded-lg p-12 text-center">
-          <FolderKanban className="w-8 h-8 text-zinc-600 mx-auto mb-2.5" />
-          <p className="text-sm text-zinc-200 font-medium">No matching projects</p>
-          <p className="text-xs text-zinc-500 mt-1">Create a new project or adjust your search filter.</p>
+        <div className="sheet border-dashed p-12 text-center">
+          <FolderKanban className="w-7 h-7 text-[var(--ink-muted)] mx-auto mb-2.5" strokeWidth={1.5} />
+          <p className="text-sm text-[var(--ink-primary)] font-medium">No matching projects</p>
+          <p className="text-[13px] text-[var(--ink-muted)] mt-1">
+            Create a project or adjust your filter criteria.
+          </p>
+        </div>
+      ) : layout === 'table' ? (
+        <div className="sheet overflow-x-auto">
+          <table className="w-full min-w-[660px] text-left border-collapse">
+            <thead>
+              <tr className="border-b border-[var(--border-subtle)] text-xs font-medium text-[var(--ink-muted)]">
+                <th className="py-2.5 px-4 font-medium">Project</th>
+                <th className="py-2.5 px-3 font-medium">Repository</th>
+                <th className="py-2.5 px-3 font-medium">Status</th>
+                <th className="py-2.5 px-3 font-medium">Progress</th>
+                <th className="py-2.5 px-3 font-medium text-right">Stars</th>
+                <th className="py-2.5 px-4 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border-subtle)]">
+              {projects.map((p) => (
+                <tr key={p._id} className="hover:bg-[var(--bg-hover)] transition-colors">
+                  <td className="py-3.5 px-4">
+                    <Link to={`/projects/${p._id}`} className="flex items-start gap-2.5 group">
+                      <span
+                        className="w-2 h-2 rounded-full mt-1.5 shrink-0"
+                        style={{ backgroundColor: p.color || '#0B6E69' }}
+                      />
+                      <div className="min-w-0">
+                        <p className="text-[13.5px] font-medium text-[var(--ink-primary)] group-hover:text-[var(--accent)]">
+                          {p.name}
+                        </p>
+                        <p className="text-xs text-[var(--ink-muted)] line-clamp-1 max-w-xs mt-0.5">
+                          {p.description || 'No description'}
+                        </p>
+                      </div>
+                    </Link>
+                  </td>
+                  <td className="py-3.5 px-3 font-mono text-xs text-[var(--ink-secondary)]">
+                    {p.repoFullName || 'local'}
+                  </td>
+                  <td className="py-3.5 px-3 text-xs capitalize text-[var(--ink-secondary)]">
+                    {p.status}
+                  </td>
+                  <td className="py-3.5 px-3">
+                    <div className="flex items-center gap-2.5 w-32">
+                      <div className="flex-1 h-1.5 bg-[var(--bg-shell)] rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-[var(--accent)] rounded-full"
+                          style={{ width: `${p.progress || 0}%` }}
+                        />
+                      </div>
+                      <span className="text-xs text-[var(--ink-secondary)] tabular-nums w-8 text-right">
+                        {p.progress || 0}%
+                      </span>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-3 text-right text-xs text-[var(--ink-secondary)] tabular-nums">
+                    {p.githubRepo ? p.githubRepo.stars.toLocaleString() : '—'}
+                  </td>
+                  <td className="py-3.5 px-4 text-right">
+                    <div className="inline-flex items-center gap-2">
+                      <Link
+                        to={`/projects/${p._id}`}
+                        className="text-xs font-medium text-[var(--accent)] hover:underline"
+                      >
+                        Board
+                      </Link>
+                      <button
+                        onClick={() => deleteMutation.mutate(p._id)}
+                        className="p-1 text-[var(--ink-muted)] hover:text-[var(--danger)] rounded"
+                        title="Delete project"
+                        aria-label={`Delete ${p.name}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {projects.map((p) => (
             <div
               key={p._id}
-              className="bg-[#13141A] border border-[#22242D] hover:border-[#323544] rounded-lg p-4 flex flex-col justify-between transition-colors"
+              className="sheet p-5 flex flex-col justify-between hover:border-[var(--border-strong)] transition-colors"
             >
               <div>
-                <div className="flex items-start justify-between gap-2 mb-2.5">
+                <div className="flex items-start justify-between gap-2 mb-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
                       className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: p.color || '#3B82F6' }}
+                      style={{ backgroundColor: p.color || '#0B6E69' }}
                     />
                     <div className="min-w-0">
                       <Link
                         to={`/projects/${p._id}`}
-                        className="text-sm font-semibold text-zinc-100 hover:text-blue-400 truncate block"
+                        className="text-sm font-semibold text-[var(--ink-primary)] hover:text-[var(--accent)] truncate block"
                       >
                         {p.name}
                       </Link>
-                      <p className="text-[11px] font-mono text-zinc-500 truncate">
+                      <p className="text-[11px] font-mono text-[var(--ink-muted)] truncate">
                         {p.repoFullName || 'local'}
                       </p>
                     </div>
                   </div>
                   <button
                     onClick={() => deleteMutation.mutate(p._id)}
-                    className="btn-press p-1 text-zinc-500 hover:text-rose-400 rounded hover:bg-[#191B22]"
+                    className="p-1 text-[var(--ink-muted)] hover:text-[var(--danger)] rounded"
                     title="Delete project"
                     aria-label="Delete project"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
-                <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
+                <p className="text-[12.5px] text-[var(--ink-secondary)] line-clamp-2 leading-relaxed">
                   {p.description || 'No description provided.'}
                 </p>
               </div>
 
-              <div className="mt-4 space-y-2.5">
-                <div className="flex items-center gap-2">
-                  <div className="flex-1 h-1 bg-[#22242D] rounded-full overflow-hidden">
-                    <div className="h-full bg-blue-500 rounded-full" style={{ width: `${p.progress || 0}%` }} />
+              <div className="mt-5 space-y-2.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex-1 h-1.5 bg-[var(--bg-shell)] rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-[var(--accent)] rounded-full"
+                      style={{ width: `${p.progress || 0}%` }}
+                    />
                   </div>
-                  <span className="text-[11px] text-zinc-400 tabular-nums font-medium">{p.progress || 0}%</span>
+                  <span className="text-xs text-[var(--ink-secondary)] tabular-nums font-medium">
+                    {p.progress || 0}%
+                  </span>
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-zinc-500 tabular-nums pt-2 border-t border-[#22242D]">
+                <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] tabular-nums pt-2.5 border-t border-[var(--border-subtle)]">
                   <div className="flex items-center gap-3">
                     <span className="inline-flex items-center gap-1">
-                      <Star className="w-3 h-3 text-amber-400" />
+                      <Star className="w-3 h-3 text-[var(--warn)]" />
                       {p.githubRepo?.stars ?? 0}
                     </span>
                     <span className="inline-flex items-center gap-1">
@@ -190,7 +310,10 @@ export function ProjectsPage() {
                       {p.githubRepo?.forks ?? 0}
                     </span>
                   </div>
-                  <Link to={`/projects/${p._id}`} className="text-blue-400 hover:text-blue-300 font-medium">
+                  <Link
+                    to={`/projects/${p._id}`}
+                    className="text-[var(--accent)] hover:underline font-medium"
+                  >
                     Open board
                   </Link>
                 </div>
@@ -201,11 +324,21 @@ export function ProjectsPage() {
       )}
 
       {showModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-[#13141A] border border-[#22242D] rounded-lg p-5 overscroll-contain">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-semibold text-zinc-100">New project</h2>
-              <button onClick={() => setShowModal(false)} aria-label="Close modal" className="text-zinc-500 hover:text-zinc-200">
+        <div
+          className="fixed inset-0 z-50 bg-[var(--bg-overlay)] flex items-center justify-center p-4"
+          onClick={() => setShowModal(false)}
+        >
+          <div
+            className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg shadow-[var(--shadow-pop)] p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-base font-semibold text-[var(--ink-primary)]">New project</h2>
+              <button
+                onClick={() => setShowModal(false)}
+                aria-label="Close modal"
+                className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -214,35 +347,41 @@ export function ProjectsPage() {
                 e.preventDefault();
                 createMutation.mutate();
               }}
-              className="space-y-3.5"
+              className="space-y-4"
             >
               <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1">Name</label>
+                <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">
+                  Name
+                </label>
                 <input
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="API Gateway"
-                  className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100 focus:outline-none focus:border-blue-500"
+                  className="input-field w-full px-3 py-2 text-[13.5px]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1">Description</label>
+                <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">
+                  Description
+                </label>
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   rows={3}
                   placeholder="Scope, goals, or architecture notes"
-                  className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100 focus:outline-none focus:border-blue-500"
+                  className="input-field w-full px-3 py-2 text-[13.5px]"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">Workspace</label>
+                  <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">
+                    Workspace
+                  </label>
                   <select
                     value={workspaceId || workspaces[0]?._id || ''}
                     onChange={(e) => setWorkspaceId(e.target.value)}
-                    className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100"
+                    className="input-field w-full px-3 py-2 text-[13px]"
                   >
                     {workspaces.map((w) => (
                       <option key={w._id} value={w._id}>
@@ -252,11 +391,13 @@ export function ProjectsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">Status</label>
+                  <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">
+                    Status
+                  </label>
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value as 'planning' | 'active')}
-                    className="w-full bg-[#09090B] border border-[#22242D] rounded-md px-3 py-2 text-[13px] text-zinc-100"
+                    className="input-field w-full px-3 py-2 text-[13px]"
                   >
                     <option value="active">Active</option>
                     <option value="planning">Planning</option>
@@ -267,14 +408,14 @@ export function ProjectsPage() {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-3 py-1.5 text-xs text-zinc-400 hover:text-zinc-200"
+                  className="btn-secondary px-3.5 py-2 text-xs"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={createMutation.isPending}
-                  className="btn-press px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-md"
+                  className="btn-primary px-4 py-2 text-xs"
                 >
                   Create project
                 </button>

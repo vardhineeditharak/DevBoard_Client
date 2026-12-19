@@ -90,9 +90,7 @@ export function NotificationBell() {
       return { previous };
     },
     onError: (_, __, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(['notifications'], context.previous);
-      }
+      if (context?.previous) queryClient.setQueryData(['notifications'], context.previous);
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
@@ -113,9 +111,7 @@ export function NotificationBell() {
       return { previous };
     },
     onError: (_, __, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(['notifications'], context.previous);
-      }
+      if (context?.previous) queryClient.setQueryData(['notifications'], context.previous);
       toast.error('Could not mark notifications as read');
     },
     onSettled: () => {
@@ -138,9 +134,7 @@ export function NotificationBell() {
       return { previous };
     },
     onError: (_, __, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(['notifications'], context.previous);
-      }
+      if (context?.previous) queryClient.setQueryData(['notifications'], context.previous);
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
@@ -148,9 +142,7 @@ export function NotificationBell() {
   });
 
   const handleOpenItem = (item: NotificationItem) => {
-    if (!item.read) {
-      markReadMutation.mutate(item._id);
-    }
+    if (!item.read) markReadMutation.mutate(item._id);
     setOpen(false);
     navigate(safeInternalPath(item.link));
   };
@@ -162,11 +154,11 @@ export function NotificationBell() {
         onClick={() => setOpen((v) => !v)}
         aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
         aria-expanded={open}
-        className="btn-press relative p-2 bg-[#121216] hover:bg-[#18181D] border border-[#1F1F25] rounded-md text-zinc-400 hover:text-zinc-100 transition-colors"
+        className="btn-secondary relative p-2 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
       >
-        <Bell className="w-4 h-4" aria-hidden="true" />
+        <Bell className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-blue-600 text-[10px] font-semibold text-white flex items-center justify-center tabular-nums">
+          <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[var(--accent)] text-[10px] font-semibold text-white flex items-center justify-center tabular-nums">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -176,14 +168,14 @@ export function NotificationBell() {
         <div
           role="dialog"
           aria-label="Notifications"
-          className="fixed right-4 top-14 sm:absolute sm:right-0 sm:top-full sm:mt-2 w-[calc(100vw-2rem)] sm:w-96 bg-[#121216] border border-[#272730] rounded-xl shadow-2xl overflow-hidden z-50"
+          className="popover-surface fixed right-4 top-14 sm:absolute sm:right-0 sm:top-full sm:mt-2 w-[calc(100vw-2rem)] sm:w-96 rounded-lg overflow-hidden z-50"
         >
-          <div className="px-4 py-3 border-b border-[#1F1F25] flex items-center justify-between gap-2">
+          <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <h2 className="text-xs font-semibold text-zinc-100">Notifications</h2>
+              <h2 className="text-[13px] font-semibold text-[var(--ink-primary)]">Notifications</h2>
               {unreadCount > 0 && (
-                <span className="px-1.5 py-0.5 text-[10px] font-medium rounded-full bg-blue-500/15 text-blue-300 tabular-nums">
-                  {unreadCount} new
+                <span className="text-[11px] font-medium text-[var(--accent)] tabular-nums">
+                  {unreadCount} unread
                 </span>
               )}
             </div>
@@ -191,7 +183,7 @@ export function NotificationBell() {
               <button
                 type="button"
                 onClick={() => markAllMutation.mutate()}
-                className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-100 transition-colors"
+                className="inline-flex items-center gap-1 text-xs text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors"
               >
                 <CheckCheck className="w-3.5 h-3.5" aria-hidden="true" />
                 Mark all read
@@ -199,18 +191,18 @@ export function NotificationBell() {
             )}
           </div>
 
-          <div className="max-h-96 overflow-y-auto divide-y divide-[#1F1F25]">
+          <div className="max-h-96 overflow-y-auto divide-y divide-[var(--border-subtle)]">
             {items.length === 0 ? (
               <div className="px-4 py-10 text-center">
-                <Bell className="w-6 h-6 text-zinc-600 mx-auto mb-2" aria-hidden="true" />
-                <p className="text-xs text-zinc-400">You are all caught up.</p>
+                <Bell className="w-5 h-5 text-[var(--ink-muted)] mx-auto mb-2" aria-hidden="true" />
+                <p className="text-[13px] text-[var(--ink-secondary)]">No notifications yet.</p>
               </div>
             ) : (
               items.map((item) => (
                 <div
                   key={item._id}
-                  className={`group flex items-start gap-3 px-4 py-3 transition-colors hover:bg-[#17181E] ${
-                    item.read ? 'opacity-75' : 'bg-blue-500/[0.03]'
+                  className={`group flex items-start gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-hover)] ${
+                    item.read ? 'opacity-70' : 'bg-[var(--accent-soft)]'
                   }`}
                 >
                   <button
@@ -229,14 +221,16 @@ export function NotificationBell() {
                       />
                       {!item.read && (
                         <span
-                          className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-blue-500 ring-2 ring-[#121216]"
+                          className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[var(--accent)] ring-2 ring-[var(--bg-surface)]"
                           aria-hidden="true"
                         />
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs text-zinc-200 leading-snug">{item.message}</p>
-                      <p className="text-[11px] text-zinc-500 mt-1 tabular-nums">
+                      <p className="text-[12.5px] text-[var(--ink-primary)] leading-snug">
+                        {item.message}
+                      </p>
+                      <p className="text-[11px] text-[var(--ink-muted)] mt-1 tabular-nums">
                         {formatRelativeTime(item.createdAt)}
                       </p>
                     </div>
@@ -245,7 +239,7 @@ export function NotificationBell() {
                     type="button"
                     onClick={() => deleteMutation.mutate(item._id)}
                     aria-label="Dismiss notification"
-                    className="p-1 text-zinc-600 hover:text-zinc-300 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0"
+                    className="p-1 text-[var(--ink-muted)] hover:text-[var(--ink-primary)] opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0"
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
