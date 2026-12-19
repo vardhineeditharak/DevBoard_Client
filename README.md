@@ -148,7 +148,14 @@ client/
 ## Screenshots / Demo
 
 - **Live Demo**: https://dev-board-rho.vercel.app
-- *(Add screenshots or a short demo GIF of the Dashboard, Kanban Board, GitHub Integration, and Login pages here before final submission.)*
+
+| Dashboard | Kanban Board |
+| :---: | :---: |
+| ![DevBoard Dashboard](./public/screenshots/dashboard.png) | ![DevBoard Kanban Board](./public/screenshots/kanban.png) |
+
+| GitHub Integration | Login |
+| :---: | :---: |
+| ![DevBoard GitHub Integration](./public/screenshots/github.png) | ![DevBoard Login](./public/screenshots/login.png) |
 
 ---
 
